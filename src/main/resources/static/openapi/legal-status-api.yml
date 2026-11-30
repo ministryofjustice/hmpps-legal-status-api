@@ -70,9 +70,9 @@ paths:
           $ref: '#/components/responses/400Error'
           description: There was a problem with the request or request body, such as a validation error.
 
-  '/sync/imprisonment-status/{legacyImprisonmentStatusId}':
+  '/sync/imprisonment-status/{imprisonmentStatusId}':
     parameters:
-      - $ref: "#/components/parameters/legacyImprisonmentStatusIdPathParameter"
+      - $ref: "#/components/parameters/imprisonmentStatusIdPathParameter"
     get:
       summary: Gets a single Imprisonment Status by UUID.
       description: |
@@ -436,8 +436,8 @@ components:
       description: The NOMIS Prison Reference Number of the Prisoner that the operation is being performed on.
       in: path
       required: true
-    legacyImprisonmentStatusIdPathParameter:
-      name: legacyImprisonmentStatusId
+    imprisonmentStatusIdPathParameter:
+      name: imprisonmentStatusId
       description: The UUID of the Imprisonment Status that the operation is being performed on.
       schema:
         type: string

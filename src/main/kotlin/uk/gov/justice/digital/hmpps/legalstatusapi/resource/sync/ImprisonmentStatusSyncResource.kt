@@ -45,13 +45,13 @@ class ImprisonmentStatusSyncResource {
     )
   }
 
-  @GetMapping("/{legacyImprisonmentStatusId}")
+  @GetMapping("/{imprisonmentStatusId}")
   @PreAuthorize(HAS_SYNC_RW)
-  fun syncGetImprisonmentStatus(@PathVariable legacyImprisonmentStatusId: UUID): ImprisonmentStatusResponse {
+  fun syncGetImprisonmentStatus(@PathVariable imprisonmentStatusId: UUID): ImprisonmentStatusResponse {
     // TODO - replace with real implementation: look up the Imprisonment Status, and return 404 if it is not found
     val now = LocalDateTime.now()
     return ImprisonmentStatusResponse(
-      id = legacyImprisonmentStatusId,
+      id = imprisonmentStatusId,
       prisonNumber = "A1234BC",
       prisonId = "BXI",
       status = "SENT03",
@@ -64,16 +64,16 @@ class ImprisonmentStatusSyncResource {
     )
   }
 
-  @PutMapping("/{legacyImprisonmentStatusId}")
+  @PutMapping("/{imprisonmentStatusId}")
   @PreAuthorize(HAS_SYNC_RW)
   fun syncUpdateImprisonmentStatus(
-    @PathVariable legacyImprisonmentStatusId: UUID,
+    @PathVariable imprisonmentStatusId: UUID,
     @Valid @RequestBody requestBody: SyncUpdateImprisonmentStatusRequest,
   ): ImprisonmentStatusResponse {
     // TODO - replace with real implementation: update the Imprisonment Status, and return 404 if it is not found
     val now = LocalDateTime.now()
     return ImprisonmentStatusResponse(
-      id = legacyImprisonmentStatusId,
+      id = imprisonmentStatusId,
       prisonNumber = "A1234BC",
       prisonId = "BXI",
       status = "SENT03",
@@ -86,10 +86,10 @@ class ImprisonmentStatusSyncResource {
     )
   }
 
-  @DeleteMapping("/{legacyImprisonmentStatusId}")
+  @DeleteMapping("/{imprisonmentStatusId}")
   @PreAuthorize(HAS_SYNC_RW)
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  fun syncDeleteImprisonmentStatus(@PathVariable legacyImprisonmentStatusId: UUID) {
+  fun syncDeleteImprisonmentStatus(@PathVariable imprisonmentStatusId: UUID) {
     // TODO - replace with real implementation: delete the Imprisonment Status, and return 404 if it is not found
   }
 }
