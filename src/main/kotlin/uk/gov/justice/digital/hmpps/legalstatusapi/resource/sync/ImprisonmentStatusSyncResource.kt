@@ -1,8 +1,10 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.resource.sync
 
 import jakarta.validation.Valid
+import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatus.CREATED
 import org.springframework.security.access.prepost.PreAuthorize
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -79,5 +81,12 @@ class ImprisonmentStatusSyncResource {
       updatedBy = "AUSER",
       updatedAt = now,
     )
+  }
+
+  @DeleteMapping("/{legacyImprisonmentStatusId}")
+  @PreAuthorize(HAS_SYNC_RW)
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  fun syncDeleteImprisonmentStatus(@PathVariable legacyImprisonmentStatusId: UUID) {
+    // TODO - replace with real implementation: delete the Imprisonment Status, and return 404 if it is not found
   }
 }
