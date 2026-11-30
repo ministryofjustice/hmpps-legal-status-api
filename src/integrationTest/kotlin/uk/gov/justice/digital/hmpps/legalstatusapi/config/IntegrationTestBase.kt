@@ -99,5 +99,7 @@ abstract class IntegrationTestBase {
       System.setProperty("aws.region", "eu-west-2")
       localStackContainer?.also { LocalStackContainer.setLocalStackProperties(it, registry) }
     }
+
+    const val SYNC_CREATE_IMPRISONMENT_STATUS_URI_TEMPLATE = "/sync/imprisonment-status"
   }
 }
