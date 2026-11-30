@@ -51,6 +51,33 @@ class SyncCreateImprisonmentStatusTest : IntegrationTestBase() {
   }
 
   @Test
+  fun `should return bad request given invalid request body`() {
+    // Given
+    val requestBody = aSyncCreateImprisonmentStatusRequest(
+      prisonNumber = "A malformed prison number",
+      prisonId = "A malformed prison ID",
+    )
+
+    // When
+    val response = webTestClient.post()
+      .uri(SYNC_CREATE_IMPRISONMENT_STATUS_URI_TEMPLATE)
+      .headers(setAuthorisation(roles = listOf("ROLE_LEGAL_STATUS__SYNC__RW")))
+      .withBody(requestBody)
+      .contentType(APPLICATION_JSON)
+      .exchange()
+      .expectStatus()
+      .isBadRequest
+      .returnResult<ErrorResponse>()
+
+    // Then
+    val actual = response.responseBody.blockFirst()
+    assertThat(actual)
+      .hasStatus(400)
+      .hasUserMessageContaining("Validation failures")
+      .hasDeveloperMessageContaining("400 BAD_REQUEST Validation failures")
+  }
+
+  @Test
   fun `should return created Imprisonment Status`() {
     // Given
     val requestBody = aSyncCreateImprisonmentStatusRequest()
