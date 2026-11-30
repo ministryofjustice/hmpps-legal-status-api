@@ -2,10 +2,21 @@ package uk.gov.justice.digital.hmpps.legalstatusapi.resource.model
 
 import org.assertj.core.api.AbstractAssert
 import java.time.LocalDateTime
+import java.util.UUID
 
 fun assertThat(actual: ImprisonmentStatusResponse?) = ImprisonmentStatusResponseAssert(actual)
 
 class ImprisonmentStatusResponseAssert(actual: ImprisonmentStatusResponse?) : AbstractAssert<ImprisonmentStatusResponseAssert, ImprisonmentStatusResponse?>(actual, ImprisonmentStatusResponseAssert::class.java) {
+
+  fun hasId(expected: UUID): ImprisonmentStatusResponseAssert {
+    isNotNull
+    with(actual!!) {
+      if (id != expected) {
+        failWithMessage("Expected id to be $expected, but was $id")
+      }
+    }
+    return this
+  }
 
   fun isForPrisonNumber(expected: String): ImprisonmentStatusResponseAssert {
     isNotNull

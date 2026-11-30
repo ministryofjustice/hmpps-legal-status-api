@@ -32,6 +32,7 @@ class ImprisonmentStatusSyncResource {
     // TODO - replace with real implementation
     val now = LocalDateTime.now()
     return ImprisonmentStatusResponse(
+      id = UUID.randomUUID(),
       prisonNumber = "A1234BC",
       prisonId = "BXI",
       status = "SENT03",
@@ -50,6 +51,7 @@ class ImprisonmentStatusSyncResource {
     // TODO - replace with real implementation: look up the Imprisonment Status, and return 404 if it is not found
     val now = LocalDateTime.now()
     return ImprisonmentStatusResponse(
+      id = legacyImprisonmentStatusId,
       prisonNumber = "A1234BC",
       prisonId = "BXI",
       status = "SENT03",
@@ -71,6 +73,7 @@ class ImprisonmentStatusSyncResource {
     // TODO - replace with real implementation: update the Imprisonment Status, and return 404 if it is not found
     val now = LocalDateTime.now()
     return ImprisonmentStatusResponse(
+      id = legacyImprisonmentStatusId,
       prisonNumber = "A1234BC",
       prisonId = "BXI",
       status = "SENT03",
