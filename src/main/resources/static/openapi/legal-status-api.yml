@@ -287,11 +287,7 @@ components:
         id:
           type: string
           format: uuid
-          description: |
-            The DPS identifier of this Imprisonment Status (`OFFENDER_IMPRISONMENT_STATUS.ID`).
-            The Sync and Migration processes store it in the NOMIS-to-DPS mapping (NOMIS key: `OFFENDER_BOOK_ID` +
-            `IMPRISON_STATUS_SEQ`), and use it to match records during reconciliation.
-            It is the `legacyImprisonmentStatusId` path parameter in the GET, PUT and DELETE Sync requests.
+          description: The DPS identifier of this Imprisonment Status. Use this value to identify the Imprisonment Status in later requests.
           example: c88a6c48-97e2-4c04-93b5-98619966447b
         prisonNumber:
           $ref: '#/components/schemas/PrisonNumber'
@@ -314,6 +310,18 @@ components:
         - prisonId
         - status
         - source
+
+    ImprisonmentStatusesResponse:
+      title: ImprisonmentStatusesResponse
+      description: Object describing a list of Imprisonment Statuses
+      properties:
+        imprisonmentStatuses:
+          type: array
+          description: The Imprisonment Statuses. The list is empty if there are none.
+          items:
+            $ref: '#/components/schemas/ImprisonmentStatusResponse'
+      required:
+        - imprisonmentStatuses
 
   # --------------------------------------------------------------------------------
   # Request Body Definitions
@@ -418,9 +426,7 @@ components:
       content:
         application/json:
           schema:
-            type: array
-            items:
-              $ref: '#/components/schemas/ImprisonmentStatusResponse'
+            $ref: '#/components/schemas/ImprisonmentStatusesResponse'
 
   parameters:
     prisonNumberPathParameter:

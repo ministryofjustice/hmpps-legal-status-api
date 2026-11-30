@@ -2,12 +2,11 @@ package uk.gov.justice.digital.hmpps.legalstatusapi.resource.sync
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import org.springframework.test.web.reactive.server.expectBodyList
 import org.springframework.test.web.reactive.server.returnResult
 import uk.gov.justice.digital.hmpps.legalstatusapi.IntegrationTestBase
 import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ErrorResponse
-import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusesResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.assertThat
 
 class SyncMigrationGetImprisonmentStatusesTest : IntegrationTestBase() {
@@ -90,11 +89,10 @@ class SyncMigrationGetImprisonmentStatusesTest : IntegrationTestBase() {
       .exchange()
       .expectStatus()
       .isOk
-      .expectBodyList<ImprisonmentStatusResponse>()
-      .returnResult()
+      .returnResult<ImprisonmentStatusesResponse>()
 
     // Then
-    val actual = response.responseBody!!
+    val actual = response.responseBody.blockFirst()!!.imprisonmentStatuses
     assertThat(actual).hasSize(2)
     actual.forEach { assertThat(it).isForPrisonNumber(prisonNumber) }
   }

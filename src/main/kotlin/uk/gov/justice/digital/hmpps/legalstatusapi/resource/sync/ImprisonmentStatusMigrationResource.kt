@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.HAS_SYNC_RW
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.PRISON_NUMBER_PATTERN
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusesResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem
 import java.time.LocalDateTime
 import java.util.UUID
@@ -21,10 +22,10 @@ class ImprisonmentStatusMigrationResource {
   @PreAuthorize(HAS_SYNC_RW)
   fun syncMigrationGetImprisonmentStatuses(
     @PathVariable @Pattern(regexp = PRISON_NUMBER_PATTERN, message = "prisonNumber must be a valid prison number") prisonNumber: String,
-  ): List<ImprisonmentStatusResponse> {
+  ): ImprisonmentStatusesResponse {
     // TODO - replace with real implementation: return all Imprisonment Statuses for the prisoner, or an empty list if there are none
     val now = LocalDateTime.now()
-    return listOf(
+    val imprisonmentStatuses = listOf(
       ImprisonmentStatusResponse(
         id = UUID.randomUUID(),
         prisonNumber = prisonNumber,
@@ -49,5 +50,6 @@ class ImprisonmentStatusMigrationResource {
         updatedAt = now,
       ),
     )
+    return ImprisonmentStatusesResponse(imprisonmentStatuses = imprisonmentStatuses)
   }
 }
