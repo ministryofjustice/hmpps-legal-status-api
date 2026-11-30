@@ -94,6 +94,7 @@ class SyncGetImprisonmentStatusTest : IntegrationTestBase() {
     // Then
     val actual = response.responseBody.blockFirst()
     assertThat(actual)
+      .hasId(imprisonmentStatusId)
       .isForPrisonNumber("A1234BC")
       .hasPrisonId("BXI")
       .hasStatus("SENT03")
