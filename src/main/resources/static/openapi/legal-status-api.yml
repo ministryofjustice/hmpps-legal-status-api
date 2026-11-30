@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Legal Status API
-  version: '0.0.5'
+  version: '0.0.6'
   summary: Legal Status API
   description: | 
     REST API documentation for the HMPPS Legal Status service.
@@ -135,6 +135,31 @@ paths:
           $ref: '#/components/responses/404Error'
           description: Imprisonment status with specified UUID not found.
 
+  '/sync/migration/{prisonNumber}':
+    parameters:
+      - $ref: "#/components/parameters/prisonNumberPathParameter"
+    get:
+      summary: Gets all Imprisonment Statuses for a prisoner, for migration reconciliation.
+      description: |
+        Returns all Imprisonment Statuses for the specified prisoner. The Syscon migration process uses this to find
+        Imprisonment Statuses in DPS that must be synced to NOMIS.
+
+        The response is an empty list if the prisoner has no Imprisonment Statuses.
+
+        **Role Requirements:**
+        Access to this endpoint requires one of the following roles:
+          - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
+      tags:
+        - Sync
+      operationId: sync-migration-get-imprisonmentStatuses
+      responses:
+        '200':
+          $ref: '#/components/responses/SyncMigrationGetImprisonmentStatuses'
+          description: All Imprisonment Statuses for the prisoner. The list is empty if there are none.
+        '400':
+          $ref: '#/components/responses/400Error'
+          description: There was a problem with the request, such as a prison number that is not valid.
+
 components:
   # --------------------------------------------------------------------------------
   # Schema and Enum Definitions
@@ -259,6 +284,15 @@ components:
       allOf:
         - $ref: '#/components/schemas/AuditedResource'
       properties:
+        id:
+          type: string
+          format: uuid
+          description: |
+            The DPS identifier of this Imprisonment Status (`OFFENDER_IMPRISONMENT_STATUS.ID`).
+            The Sync and Migration processes store it in the NOMIS-to-DPS mapping (NOMIS key: `OFFENDER_BOOK_ID` +
+            `IMPRISON_STATUS_SEQ`), and use it to match records during reconciliation.
+            It is the `legacyImprisonmentStatusId` path parameter in the GET, PUT and DELETE Sync requests.
+          example: c88a6c48-97e2-4c04-93b5-98619966447b
         prisonNumber:
           $ref: '#/components/schemas/PrisonNumber'
         prisonId:
@@ -275,6 +309,7 @@ components:
           maxLength: 240
           description: Optional comment text up to 240 characters in length.
       required:
+        - id
         - prisonNumber
         - prisonId
         - status
@@ -378,6 +413,14 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ImprisonmentStatusResponse'
+    SyncMigrationGetImprisonmentStatuses:
+      description: Response body representing all Imprisonment Statuses for a prisoner, requested by the Migration process.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/ImprisonmentStatusResponse'
 
   parameters:
     prisonNumberPathParameter:
