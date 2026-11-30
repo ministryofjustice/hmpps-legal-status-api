@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Legal Status API
-  version: '0.0.3'
+  version: '0.0.4'
   summary: Legal Status API
   description: | 
     REST API documentation for the HMPPS Legal Status service.
@@ -73,6 +73,27 @@ paths:
   '/sync/imprisonment-status/{legacyImprisonmentStatusId}':
     parameters:
       - $ref: "#/components/parameters/legacyImprisonmentStatusIdPathParameter"
+    get:
+      summary: Gets a single Imprisonment Status by UUID.
+      description: |
+        Returns the specified Imprisonment Status.
+
+        **Role Requirements:**
+        Access to this endpoint requires one of the following roles:
+          - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
+      tags:
+        - Sync
+      operationId: sync-get-imprisonmentStatus
+      responses:
+        '200':
+          $ref: '#/components/responses/SyncGetImprisonmentStatus'
+          description: The requested Imprisonment Status
+        '400':
+          $ref: '#/components/responses/400Error'
+          description: There was a problem with the request, such as an Imprisonment Status UUID that is not valid.
+        '404':
+          $ref: '#/components/responses/404Error'
+          description: Imprisonment status with specified UUID not found.
     delete:
       summary: Deletes a single Imprisonment Status by UUID.
       description: |
@@ -303,6 +324,12 @@ components:
             userMessage: 'A resource already exists for prisoner [A1234BC]'
     SyncCreateImprisonmentStatus:
       description: Response body representing the single Imprisonment Status that has been created by the Sync process.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ImprisonmentStatusResponse'
+    SyncGetImprisonmentStatus:
+      description: Response body representing the single Imprisonment Status that has been requested by the Sync process.
       content:
         application/json:
           schema:

@@ -3,6 +3,8 @@ package uk.gov.justice.digital.hmpps.legalstatusapi.resource.sync
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus.CREATED
 import org.springframework.security.access.prepost.PreAuthorize
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -13,6 +15,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentSt
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncCreateImprisonmentStatusRequest
 import java.time.LocalDateTime
+import java.util.UUID
 
 @RestController
 @RequestMapping(value = ["/sync/imprisonment-status"])
@@ -33,6 +36,24 @@ class ImprisonmentStatusSyncResource {
       createdBy = "AUSER",
       createdAt = now,
       updatedBy = "USER",
+      updatedAt = now,
+    )
+  }
+
+  @GetMapping("/{legacyImprisonmentStatusId}")
+  @PreAuthorize(HAS_SYNC_RW)
+  fun syncGetImprisonmentStatus(@PathVariable legacyImprisonmentStatusId: UUID): ImprisonmentStatusResponse {
+    // TODO - replace with real implementation: look up the Imprisonment Status, and return 404 if it is not found
+    val now = LocalDateTime.now()
+    return ImprisonmentStatusResponse(
+      prisonNumber = "A1234BC",
+      prisonId = "BXI",
+      status = "SENT03",
+      source = SourceSystem.DPS,
+      comment = "A comment",
+      createdBy = "AUSER",
+      createdAt = now,
+      updatedBy = "AUSER",
       updatedAt = now,
     )
   }
