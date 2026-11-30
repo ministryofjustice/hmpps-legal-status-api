@@ -6,6 +6,7 @@ import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
@@ -14,6 +15,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.resource.HAS_SYNC_RW
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncCreateImprisonmentStatusRequest
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncUpdateImprisonmentStatusRequest
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -44,6 +46,27 @@ class ImprisonmentStatusSyncResource {
   @PreAuthorize(HAS_SYNC_RW)
   fun syncGetImprisonmentStatus(@PathVariable legacyImprisonmentStatusId: UUID): ImprisonmentStatusResponse {
     // TODO - replace with real implementation: look up the Imprisonment Status, and return 404 if it is not found
+    val now = LocalDateTime.now()
+    return ImprisonmentStatusResponse(
+      prisonNumber = "A1234BC",
+      prisonId = "BXI",
+      status = "SENT03",
+      source = SourceSystem.DPS,
+      comment = "A comment",
+      createdBy = "AUSER",
+      createdAt = now,
+      updatedBy = "AUSER",
+      updatedAt = now,
+    )
+  }
+
+  @PutMapping("/{legacyImprisonmentStatusId}")
+  @PreAuthorize(HAS_SYNC_RW)
+  fun syncUpdateImprisonmentStatus(
+    @PathVariable legacyImprisonmentStatusId: UUID,
+    @Valid @RequestBody requestBody: SyncUpdateImprisonmentStatusRequest,
+  ): ImprisonmentStatusResponse {
+    // TODO - replace with real implementation: update the Imprisonment Status, and return 404 if it is not found
     val now = LocalDateTime.now()
     return ImprisonmentStatusResponse(
       prisonNumber = "A1234BC",
