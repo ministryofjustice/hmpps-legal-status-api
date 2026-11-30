@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Legal Status API
-  version: '0.0.4'
+  version: '0.0.5'
   summary: Legal Status API
   description: | 
     REST API documentation for the HMPPS Legal Status service.
@@ -91,6 +91,29 @@ paths:
         '400':
           $ref: '#/components/responses/400Error'
           description: There was a problem with the request, such as an Imprisonment Status UUID that is not valid.
+        '404':
+          $ref: '#/components/responses/404Error'
+          description: Imprisonment status with specified UUID not found.
+    put:
+      summary: Updates a single Imprisonment Status by UUID.
+      description: |
+        Updates the specified Imprisonment Status using the specified request body.
+
+        **Role Requirements:**
+        Access to this endpoint requires one of the following roles:
+          - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
+      tags:
+        - Sync
+      operationId: sync-update-imprisonmentStatus
+      requestBody:
+        $ref: '#/components/requestBodies/SyncUpdateImprisonmentStatus'
+      responses:
+        '200':
+          $ref: '#/components/responses/SyncUpdateImprisonmentStatus'
+          description: The updated Imprisonment Status
+        '400':
+          $ref: '#/components/responses/400Error'
+          description: There was a problem with the request or request body, such as a validation error or an Imprisonment Status UUID that is not valid.
         '404':
           $ref: '#/components/responses/404Error'
           description: Imprisonment status with specified UUID not found.
@@ -221,6 +244,15 @@ components:
         - $ref: '#/components/schemas/CreateImprisonmentStatusRequest'
         - $ref: '#/components/schemas/AuditedResource'
 
+    SyncUpdateImprisonmentStatusRequest:
+      title: SyncUpdateImprisonmentStatusRequest
+      description: |
+        Object describing the updated values of an existing Imprisonment Status, sent by the Sync process.
+        It has the same fields as SyncCreateImprisonmentStatusRequest.
+      allOf:
+        - $ref: '#/components/schemas/CreateImprisonmentStatusRequest'
+        - $ref: '#/components/schemas/AuditedResource'
+
     ImprisonmentStatusResponse:
       title: ImprisonmentStatusResponse
       description: Object describing a single Imprisonment Status
@@ -258,6 +290,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/SyncCreateImprisonmentStatusRequest'
+    SyncUpdateImprisonmentStatus:
+      description: Request body to allow the Sync process to update a single Imprisonment Status.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SyncUpdateImprisonmentStatusRequest'
 
   # --------------------------------------------------------------------------------
   # Response Body Definitions
@@ -330,6 +368,12 @@ components:
             $ref: '#/components/schemas/ImprisonmentStatusResponse'
     SyncGetImprisonmentStatus:
       description: Response body representing the single Imprisonment Status that has been requested by the Sync process.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ImprisonmentStatusResponse'
+    SyncUpdateImprisonmentStatus:
+      description: Response body representing the single Imprisonment Status that has been updated by the Sync process.
       content:
         application/json:
           schema:
