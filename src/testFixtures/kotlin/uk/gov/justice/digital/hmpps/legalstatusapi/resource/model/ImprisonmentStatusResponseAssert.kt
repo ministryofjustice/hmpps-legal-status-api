@@ -101,8 +101,8 @@ class ImprisonmentStatusResponseAssert(actual: ImprisonmentStatusResponse?) : Ab
   fun wasUpdatedBy(expected: String): ImprisonmentStatusResponseAssert {
     isNotNull
     with(actual!!) {
-      if (createdBy != expected) {
-        failWithMessage("Expected createdBy to be $expected, but was $createdBy")
+      if (updatedBy != expected) {
+        failWithMessage("Expected updatedBy to be $expected, but was $updatedBy")
       }
     }
     return this
