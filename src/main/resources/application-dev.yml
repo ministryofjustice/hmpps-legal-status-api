@@ -25,6 +25,12 @@ person-location:
     client:
       id: "person-location-api-client"
       secret: "person-location-api-secret"
+prison:
+  api:
+    url: "http://localhost:8096"
+    client:
+      id: "prison-api-client"
+      secret: "prison-api-secret"
 
 slack:
   webhook:

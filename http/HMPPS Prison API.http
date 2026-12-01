@@ -1,0 +1,10 @@
+# HMPPS Prison API
+
+###
+# @name Get agency switch (feature toggle)
+< {%
+    request.variables.set("serviceCode", "LEGAL_STATUS")
+%}
+GET {{prison_base_url}}/api/agency-switches/{{serviceCode}}
+Authorization: Bearer {{$auth.token("Prison API")}}
+Accept: application/json
