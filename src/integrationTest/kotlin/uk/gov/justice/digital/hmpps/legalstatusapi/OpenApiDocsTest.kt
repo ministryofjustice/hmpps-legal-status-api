@@ -33,7 +33,7 @@ class OpenApiDocsTest(
       .accept(MediaType.APPLICATION_JSON)
       .exchange()
       .expectStatus().is3xxRedirection
-      .expectHeader().value("Location") { it.contains("/swagger-ui/index.html?configUrl=/v3/api-docs/swagger-config") }
+      .expectHeader().value("Location") { assertThat(it).isEqualTo("/swagger-ui/index.html") }
   }
 
   @Test
@@ -44,8 +44,7 @@ class OpenApiDocsTest(
       .exchange()
       .expectStatus().isOk
       .expectBody()
-    // TODO - enable the following line once we have added API endpoints and a swagger spec
-    // .jsonPath("paths").isNotEmpty
+      .jsonPath("paths").isNotEmpty
   }
 
   @Test
