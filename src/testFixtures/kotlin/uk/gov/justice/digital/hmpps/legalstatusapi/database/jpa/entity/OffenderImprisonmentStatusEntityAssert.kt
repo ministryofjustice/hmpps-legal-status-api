@@ -1,7 +1,7 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity
 
 import org.assertj.core.api.AbstractObjectAssert
-import java.time.Instant
+import java.time.LocalDateTime
 
 fun assertThat(actual: OffenderImprisonmentStatusEntity?) = OffenderImprisonmentStatusEntityAssert(actual)
 
@@ -80,7 +80,7 @@ class OffenderImprisonmentStatusEntityAssert(actual: OffenderImprisonmentStatusE
     return this
   }
 
-  fun wasCreatedAt(expected: Instant): OffenderImprisonmentStatusEntityAssert {
+  fun wasCreatedAt(expected: LocalDateTime): OffenderImprisonmentStatusEntityAssert {
     isNotNull
     with(actual!!) {
       if (createdAt != expected) {
@@ -93,14 +93,14 @@ class OffenderImprisonmentStatusEntityAssert(actual: OffenderImprisonmentStatusE
   fun wasUpdatedBy(expected: String): OffenderImprisonmentStatusEntityAssert {
     isNotNull
     with(actual!!) {
-      if (createdBy != expected) {
-        failWithMessage("Expected createdBy to be $expected, but was $createdBy")
+      if (updatedBy != expected) {
+        failWithMessage("Expected updatedBy to be $expected, but was $updatedBy")
       }
     }
     return this
   }
 
-  fun wasUpdatedAt(expected: Instant): OffenderImprisonmentStatusEntityAssert {
+  fun wasUpdatedAt(expected: LocalDateTime): OffenderImprisonmentStatusEntityAssert {
     isNotNull
     with(actual!!) {
       if (updatedAt != expected) {

@@ -13,6 +13,9 @@ FROM ${BASE_IMAGE}
 ARG BUILD_NUMBER
 ENV BUILD_NUMBER=${BUILD_NUMBER:-1_0_0}
 
+# ADR-0007: timestamps are stored as UK local time, so the runtime must use Europe/London
+ENV TZ=Europe/London
+
 WORKDIR /app
 COPY --chown=appuser:appgroup applicationinsights.json ./
 COPY --chown=appuser:appgroup applicationinsights.dev.json ./

@@ -1,7 +1,7 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity
 
 import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
-import java.time.Instant
+import java.time.LocalDateTime
 import java.util.UUID
 
 fun anOffenderImprisonmentStatusEntity(
@@ -11,9 +11,9 @@ fun anOffenderImprisonmentStatusEntity(
   imprisonmentStatus: String = "SENT03",
   source: SourceSystem = SourceSystem.DPS,
   comment: String? = null,
-  createdAt: Instant? = null,
+  createdAt: LocalDateTime? = null,
   createdBy: String? = null,
-  updatedAt: Instant? = null,
+  updatedAt: LocalDateTime? = null,
   updatedBy: String? = null,
 ): OffenderImprisonmentStatusEntity = OffenderImprisonmentStatusEntity(
   prisonNumber = prisonNumber,

@@ -18,32 +18,20 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentSt
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncUpdateImprisonmentStatusRequest
+import uk.gov.justice.digital.hmpps.legalstatusapi.service.sync.ImprisonmentStatusSyncService
 import java.time.LocalDateTime
 import java.util.UUID
 
 @RestController
 @RequestMapping(value = ["/sync/imprisonment-status"])
-class ImprisonmentStatusSyncResource {
+class ImprisonmentStatusSyncResource(
+  private val imprisonmentStatusSyncService: ImprisonmentStatusSyncService,
+) {
 
   @PostMapping
   @ResponseStatus(CREATED)
   @PreAuthorize(HAS_SYNC_RW)
-  fun syncCreateImprisonmentStatus(@Valid @RequestBody requestBody: SyncCreateImprisonmentStatusRequest): ImprisonmentStatusResponse {
-    // TODO - replace with real implementation
-    val now = LocalDateTime.now()
-    return ImprisonmentStatusResponse(
-      id = UUID.randomUUID(),
-      prisonNumber = "A1234BC",
-      prisonId = "BXI",
-      status = "SENT03",
-      source = SourceSystem.DPS,
-      comment = "A comment",
-      createdBy = "AUSER",
-      createdAt = now,
-      updatedBy = "USER",
-      updatedAt = now,
-    )
-  }
+  fun syncCreateImprisonmentStatus(@Valid @RequestBody requestBody: SyncCreateImprisonmentStatusRequest): ImprisonmentStatusResponse = imprisonmentStatusSyncService.createImprisonmentStatus(requestBody)
 
   @GetMapping("/{imprisonmentStatusId}")
   @PreAuthorize(HAS_SYNC_RW)

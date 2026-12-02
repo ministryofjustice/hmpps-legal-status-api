@@ -1,0 +1,92 @@
+package uk.gov.justice.digital.hmpps.legalstatusapi.service.sync
+
+import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.mockito.InjectMocks
+import org.mockito.Mock
+import org.mockito.junit.jupiter.MockitoExtension
+import org.mockito.kotlin.any
+import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.given
+import org.mockito.kotlin.verify
+import org.springframework.dao.DataIntegrityViolationException
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.OffenderImprisonmentStatusEntity
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertThat
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncCreateImprisonmentStatusRequest
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.assertThat
+import java.time.LocalDateTime
+import java.util.UUID
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem as ApiSourceSystem
+
+@ExtendWith(MockitoExtension::class)
+class ImprisonmentStatusSyncServiceTest {
+
+  @InjectMocks
+  private lateinit var service: ImprisonmentStatusSyncService
+
+  @Mock
+  private lateinit var offenderImprisonmentStatusRepository: OffenderImprisonmentStatusRepository
+
+  @Test
+  fun `should save mapped entity and return mapped saved entity`() {
+    // Given
+    val generatedId = UUID.randomUUID()
+    given(offenderImprisonmentStatusRepository.save(any<OffenderImprisonmentStatusEntity>())).willAnswer {
+      (it.arguments[0] as OffenderImprisonmentStatusEntity).apply { id = generatedId }
+    }
+
+    val request = aSyncCreateImprisonmentStatusRequest(
+      prisonNumber = "A1234BC",
+      prisonId = "BXI",
+      status = "SENT03",
+      comment = "A comment",
+      createdBy = "CREATOR",
+      createdAt = LocalDateTime.parse("2026-01-10T09:30:00"),
+      updatedBy = "UPDATER",
+      updatedAt = LocalDateTime.parse("2026-01-11T10:45:00"),
+    )
+
+    // When
+    val actual = service.createImprisonmentStatus(request)
+
+    // Then
+    val captor = argumentCaptor<OffenderImprisonmentStatusEntity>()
+    verify(offenderImprisonmentStatusRepository).save(captor.capture())
+    assertThat(captor.firstValue)
+      .isForPrisonNumber("A1234BC")
+      .hasPrisonId("BXI")
+      .hasImprisonmentStatus("SENT03")
+      .hasSource(SourceSystem.LEGACY)
+      .hasComment("A comment")
+      .wasCreatedBy("CREATOR")
+      .wasCreatedAt(LocalDateTime.parse("2026-01-10T09:30:00"))
+      .wasUpdatedBy("UPDATER")
+      .wasUpdatedAt(LocalDateTime.parse("2026-01-11T10:45:00"))
+
+    assertThat(actual)
+      .hasId(generatedId)
+      .isForPrisonNumber("A1234BC")
+      .hasPrisonId("BXI")
+      .hasStatus("SENT03")
+      .hasSource(ApiSourceSystem.LEGACY)
+      .hasComment("A comment")
+      .wasCreatedBy("CREATOR")
+      .wasCreatedAt(LocalDateTime.parse("2026-01-10T09:30:00"))
+      .wasUpdatedBy("UPDATER")
+      .wasUpdatedAt(LocalDateTime.parse("2026-01-11T10:45:00"))
+  }
+
+  @Test
+  fun `should rethrow given repository throws DataIntegrityViolationException`() {
+    // Given
+    given(offenderImprisonmentStatusRepository.save(any<OffenderImprisonmentStatusEntity>()))
+      .willThrow(DataIntegrityViolationException("FK violation"))
+
+    // When / Then
+    assertThatThrownBy { service.createImprisonmentStatus(aSyncCreateImprisonmentStatusRequest()) }
+      .isInstanceOf(DataIntegrityViolationException::class.java)
+  }
+}
