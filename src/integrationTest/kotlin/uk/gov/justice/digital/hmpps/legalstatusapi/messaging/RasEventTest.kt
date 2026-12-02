@@ -24,7 +24,6 @@ import uk.gov.justice.digital.hmpps.prisonersearch.resource.model.aValidPrisoner
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonCharges
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.aValidPersonCharge
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.aValidSentenceTypeDetails
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
@@ -87,7 +86,7 @@ class RasEventTest : IntegrationTestBase() {
   @Test
   fun `should calculate Imprisonment Status and create new ImprisonmentStatusCalculatedAtEntity given no ImprisonmentStatusCalculatedAtEntity exists`() {
     // Given
-    val now = Instant.now(clock)
+    val now = LocalDateTime.now(clock)
 
     val sqsMessage = aValidHmppsDomainEventsSqsMessage(
       prisonNumber = prisonNumber,
@@ -116,12 +115,12 @@ class RasEventTest : IntegrationTestBase() {
       imprisonmentStatusCalculatedAtRepository.save(
         ImprisonmentStatusCalculatedAtEntity(
           prisonNumber = prisonNumber,
-          calculatedAt = Instant.now(clock).minus(1, ChronoUnit.HOURS),
+          calculatedAt = LocalDateTime.now(clock).minus(1, ChronoUnit.HOURS),
         ),
       )
     }
 
-    val now = Instant.now(clock)
+    val now = LocalDateTime.now(clock)
 
     val sqsMessage = aValidHmppsDomainEventsSqsMessage(
       prisonNumber = prisonNumber,
@@ -146,7 +145,7 @@ class RasEventTest : IntegrationTestBase() {
   @Test
   fun `should not calculate Imprisonment Status given recent ImprisonmentStatusCalculatedAtEntity exists`() {
     // Given
-    val originalCalculatedAt = Instant.now(clock).minus(1, ChronoUnit.SECONDS)
+    val originalCalculatedAt = LocalDateTime.now(clock).minus(1, ChronoUnit.SECONDS)
     transactionTemplate.execute {
       imprisonmentStatusCalculatedAtRepository.save(
         ImprisonmentStatusCalculatedAtEntity(

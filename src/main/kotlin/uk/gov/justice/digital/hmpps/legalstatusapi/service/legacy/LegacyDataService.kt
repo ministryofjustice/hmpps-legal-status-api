@@ -26,7 +26,8 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
-import java.util.*
+import java.time.LocalDateTime
+import java.util.UUID
 
 private val log = KotlinLogging.logger {}
 
@@ -107,7 +108,7 @@ class LegacyDataService(
     // Optimistic locking on the prisoner's ImprisonmentStatusCalculatedAtEntity record
     // We need to keep state of the previous calculatedAt value so that in the catch for the main functionality of this
     // method we can revert it back if we need to.
-    val previousCalculatedAt: Instant? = transactionTemplate.execute {
+    val previousCalculatedAt: LocalDateTime? = transactionTemplate.execute {
       imprisonmentStatusCalculatedAtRepository.findByIdOrNull(prisonNumber)
         ?.also {
           // Prisoner has an ImprisonmentStatusCalculatedAtEntity - check when it was last calculated
@@ -117,7 +118,7 @@ class LegacyDataService(
           }
           // Update when it was last calculated
           val previousCalculatedAt = it.calculatedAt
-          it.calculatedAt = Instant.now(clock)
+          it.calculatedAt = LocalDateTime.now(clock)
           imprisonmentStatusCalculatedAtRepository.save(it)
           return@execute previousCalculatedAt // return the previous calculatedAt value
         }
@@ -126,7 +127,7 @@ class LegacyDataService(
       imprisonmentStatusCalculatedAtRepository.save(
         ImprisonmentStatusCalculatedAtEntity(
           prisonNumber = prisonNumber,
-          calculatedAt = Instant.now(clock),
+          calculatedAt = LocalDateTime.now(clock),
         ),
       )
       return@execute null // return null as the previous version of the record
@@ -264,7 +265,7 @@ class LegacyDataService(
    *
    * @param previousCalculatedAt The calculatedAt before the update, or null if [calculate] created the record.
    */
-  private fun releaseCalculatedAt(prisonNumber: String, previousCalculatedAt: Instant?) {
+  private fun releaseCalculatedAt(prisonNumber: String, previousCalculatedAt: LocalDateTime?) {
     transactionTemplate.execute {
       if (previousCalculatedAt != null) {
         // Get the current record and set it's calculatedAt date back to the previous value
@@ -373,5 +374,5 @@ class LegacyDataService(
     return null
   }
 
-  private fun ImprisonmentStatusCalculatedAtEntity.isWithin(threshold: Duration): Boolean = Duration.between(this.calculatedAt, Instant.now(clock)).abs().toMillis() <= threshold.toMillis()
+  private fun ImprisonmentStatusCalculatedAtEntity.isWithin(threshold: Duration): Boolean = Duration.between(this.calculatedAt, LocalDateTime.now(clock)).abs().toMillis() <= threshold.toMillis()
 }
