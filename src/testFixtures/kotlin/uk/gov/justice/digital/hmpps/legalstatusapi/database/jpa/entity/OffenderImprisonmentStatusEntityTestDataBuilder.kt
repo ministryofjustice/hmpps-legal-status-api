@@ -1,8 +1,7 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity
 
 import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
-import java.time.Instant
-import java.time.temporal.ChronoUnit
+import java.time.LocalDateTime
 import java.util.UUID
 
 fun anOffenderImprisonmentStatusEntity(
@@ -12,20 +11,20 @@ fun anOffenderImprisonmentStatusEntity(
   imprisonmentStatus: String = "SENT03",
   source: SourceSystem = SourceSystem.DPS,
   comment: String? = null,
-  createdAt: Instant = Instant.now().truncatedTo(ChronoUnit.MICROS),
-  createdBy: String = "AUSER",
-  updatedAt: Instant = createdAt,
-  updatedBy: String = createdBy,
+  createdAt: LocalDateTime? = null,
+  createdBy: String? = null,
+  updatedAt: LocalDateTime? = null,
+  updatedBy: String? = null,
 ): OffenderImprisonmentStatusEntity = OffenderImprisonmentStatusEntity(
   prisonNumber = prisonNumber,
   prisonId = prisonId,
   imprisonmentStatus = imprisonmentStatus,
   source = source,
   comment = comment,
-  createdAt = createdAt,
-  createdBy = createdBy,
-  updatedAt = updatedAt,
-  updatedBy = updatedBy,
 ).apply {
   this.id = id
+  this.createdAt = createdAt
+  this.createdBy = createdBy
+  this.updatedAt = updatedAt
+  this.updatedBy = updatedBy
 }

@@ -5,7 +5,7 @@ import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
 /**
- * Default times are truncated to microseconds, because Postgres stores microseconds.
+ * Times are truncated to microseconds, because Postgres stores microseconds. This includes times that the caller gives.
  */
 fun aSyncCreateImprisonmentStatusRequest(
   prisonNumber: String = randomValidPrisonNumber(),
@@ -13,7 +13,7 @@ fun aSyncCreateImprisonmentStatusRequest(
   status: String = "SENT03",
   comment: String? = null,
   createdBy: String = "AUSER",
-  createdAt: LocalDateTime = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS),
+  createdAt: LocalDateTime = LocalDateTime.now(),
   updatedBy: String = "AUSER",
   updatedAt: LocalDateTime = createdAt,
 ): SyncCreateImprisonmentStatusRequest = SyncCreateImprisonmentStatusRequest(
@@ -21,8 +21,8 @@ fun aSyncCreateImprisonmentStatusRequest(
   prisonId = prisonId,
   status = status,
   createdBy = createdBy,
-  createdAt = createdAt,
+  createdAt = createdAt.truncatedTo(ChronoUnit.MICROS),
   updatedBy = updatedBy,
-  updatedAt = updatedAt,
+  updatedAt = updatedAt.truncatedTo(ChronoUnit.MICROS),
   comment = comment,
 )

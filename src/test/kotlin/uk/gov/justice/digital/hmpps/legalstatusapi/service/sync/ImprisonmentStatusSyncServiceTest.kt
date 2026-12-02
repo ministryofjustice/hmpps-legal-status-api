@@ -17,7 +17,6 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertTha
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.assertThat
-import java.time.Instant
 import java.time.LocalDateTime
 import java.util.UUID
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem as ApiSourceSystem
@@ -63,9 +62,9 @@ class ImprisonmentStatusSyncServiceTest {
       .hasSource(SourceSystem.LEGACY)
       .hasComment("A comment")
       .wasCreatedBy("CREATOR")
-      .wasCreatedAt(Instant.parse("2026-01-10T09:30:00Z"))
+      .wasCreatedAt(LocalDateTime.parse("2026-01-10T09:30:00"))
       .wasUpdatedBy("UPDATER")
-      .wasUpdatedAt(Instant.parse("2026-01-11T10:45:00Z"))
+      .wasUpdatedAt(LocalDateTime.parse("2026-01-11T10:45:00"))
 
     assertThat(actual)
       .hasId(generatedId)

@@ -83,6 +83,11 @@ tasks.named<Test>("integrationTest") {
   dependsOn("copyAgent")
 }
 
+// ADR-0007: run all tests in the same time zone as the runtime (Europe/London), not the time zone of the build machine
+tasks.withType<Test> {
+  systemProperty("user.timezone", "Europe/London")
+}
+
 // Properties for all instances of the OpenAPI code generation task. Tasks for specific swagger specs can override and add properties as necessary
 tasks.withType(GenerateTask::class) {
   dependsOn("processResources")

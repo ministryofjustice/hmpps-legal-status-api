@@ -2,21 +2,30 @@ package uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EntityListeners
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
-import java.time.Instant
+import jakarta.persistence.PrePersist
+import jakarta.persistence.Transient
+import org.springframework.data.annotation.CreatedBy
+import org.springframework.data.annotation.CreatedDate
+import org.springframework.data.annotation.LastModifiedBy
+import org.springframework.data.annotation.LastModifiedDate
+import org.springframework.data.jpa.domain.support.AuditingEntityListener
+import java.time.LocalDateTime
 import java.util.UUID
 
 /**
  * An Imprisonment Status record for a prisoner.
  *
- * The audit fields are set by the caller, not by Spring Data auditing. Records that come from NOMIS (sync and
- * migration) must keep the NOMIS audit values.
+ * Spring Data auditing sets the audit fields. The dates are UK local time (Europe/London) with no time zone.
+ * Records that come from NOMIS (sync and migration) are historic data, so they must keep the NOMIS audit values. For these records, call [withHistoricAuditValues] before the save.
  */
 @Entity(name = "OFFENDER_IMPRISONMENT_STATUS")
+@EntityListeners(value = [AuditingEntityListener::class])
 class OffenderImprisonmentStatusEntity(
   @Column(nullable = false, updatable = false)
   var prisonNumber: String,
@@ -33,21 +42,62 @@ class OffenderImprisonmentStatusEntity(
 
   @Column(nullable = true, updatable = false)
   var comment: String? = null,
-
-  @Column(nullable = false, updatable = false)
-  var createdAt: Instant,
-
-  @Column(nullable = false, updatable = false)
-  var createdBy: String,
-
-  @Column(nullable = false, updatable = false)
-  var updatedAt: Instant,
-
-  @Column(nullable = false, updatable = false)
-  var updatedBy: String,
 ) {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   @Column(nullable = false, updatable = false)
   var id: UUID? = null
+
+  @Column(nullable = false, updatable = false)
+  @CreatedDate
+  var createdAt: LocalDateTime? = null
+
+  @Column(nullable = false, updatable = false)
+  @CreatedBy
+  var createdBy: String? = null
+
+  @Column(nullable = false, updatable = false)
+  @LastModifiedDate
+  var updatedAt: LocalDateTime? = null
+
+  @Column(nullable = false, updatable = false)
+  @LastModifiedBy
+  var updatedBy: String? = null
+
+  @Transient
+  private var historicAuditValues: HistoricAuditValues? = null
+
+  /**
+   * Sets audit values that came from another system (for example NOMIS). Spring Data auditing does not replace them.
+   */
+  fun withHistoricAuditValues(
+    createdAt: LocalDateTime,
+    createdBy: String,
+    updatedAt: LocalDateTime,
+    updatedBy: String,
+  ): OffenderImprisonmentStatusEntity = apply {
+    historicAuditValues = HistoricAuditValues(createdAt, createdBy, updatedAt, updatedBy)
+    applyHistoricAuditValues()
+  }
+
+  /**
+   * JPA calls entity callback methods after the callbacks of the classes in [EntityListeners]. So this method runs
+   * after [AuditingEntityListener] and writes the historic audit values back, if there are any.
+   */
+  @PrePersist
+  fun applyHistoricAuditValues() {
+    historicAuditValues?.let {
+      createdAt = it.createdAt
+      createdBy = it.createdBy
+      updatedAt = it.updatedAt
+      updatedBy = it.updatedBy
+    }
+  }
+
+  private data class HistoricAuditValues(
+    val createdAt: LocalDateTime,
+    val createdBy: String,
+    val updatedAt: LocalDateTime,
+    val updatedBy: String,
+  )
 }

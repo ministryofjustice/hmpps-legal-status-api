@@ -13,7 +13,6 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentSt
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.assertThat
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.withBody
-import java.time.Instant
 import java.time.LocalDateTime
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertThat as assertThatEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem as ApiSourceSystem
@@ -164,9 +163,9 @@ class SyncCreateImprisonmentStatusTest : IntegrationTestBase() {
       .hasSource(SourceSystem.LEGACY)
       .hasComment("A comment")
       .wasCreatedBy("CREATOR")
-      .wasCreatedAt(Instant.parse("2026-07-15T08:30:00.123456Z"))
+      .wasCreatedAt(LocalDateTime.parse("2026-07-15T09:30:00.123456"))
       .wasUpdatedBy("UPDATER")
-      .wasUpdatedAt(Instant.parse("2026-07-16T09:45:00Z"))
+      .wasUpdatedAt(LocalDateTime.parse("2026-07-16T10:45:00"))
     org.assertj.core.api.Assertions.assertThat(offenderImprisonmentStatusRepository.count()).isOne()
   }
 }

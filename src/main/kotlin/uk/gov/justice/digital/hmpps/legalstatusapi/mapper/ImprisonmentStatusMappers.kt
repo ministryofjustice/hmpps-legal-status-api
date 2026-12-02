@@ -1,18 +1,16 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.mapper
 
-import uk.gov.justice.digital.hmpps.legalstatusapi.config.EUROPE_LONDON
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.OffenderImprisonmentStatusEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncCreateImprisonmentStatusRequest
-import java.time.Instant
-import java.time.LocalDateTime
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem as EntitySourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem as ApiSourceSystem
 
 /**
  * Maps a sync create request from NOMIS to a new entity.
  *
- * The source is always LEGACY, because the record comes from NOMIS. The audit values are copied from the request.
+ * The source is always LEGACY, because the record comes from NOMIS. The audit values from the request are historic
+ * values, so Spring Data auditing does not replace them. The date-times are UK local time and are copied as they are.
  */
 fun SyncCreateImprisonmentStatusRequest.toEntity(): OffenderImprisonmentStatusEntity = OffenderImprisonmentStatusEntity(
   prisonNumber = prisonNumber,
@@ -20,34 +18,30 @@ fun SyncCreateImprisonmentStatusRequest.toEntity(): OffenderImprisonmentStatusEn
   imprisonmentStatus = status,
   source = EntitySourceSystem.LEGACY,
   comment = comment,
-  createdAt = createdAt.toInstantInLondon(),
+).withHistoricAuditValues(
+  createdAt = createdAt,
   createdBy = createdBy,
-  updatedAt = updatedAt.toInstantInLondon(),
+  updatedAt = updatedAt,
   updatedBy = updatedBy,
 )
 
 /**
- * Maps a saved entity to the API response. The entity must have an ID.
+ * Maps a saved entity to the API response. The entity must have an ID and audit values.
  */
 fun OffenderImprisonmentStatusEntity.toImprisonmentStatusResponse(): ImprisonmentStatusResponse = ImprisonmentStatusResponse(
-  id = checkNotNull(id) { "Cannot map an Imprisonment Status that has no ID" },
+  id = checkNotNull(id) { "Cannot map an Imprisonment Status that has no id" },
   prisonNumber = prisonNumber,
   prisonId = prisonId,
   status = imprisonmentStatus,
-  source = ApiSourceSystem.valueOf(source.name),
+  source = source.toApiSourceSystem(),
   comment = comment,
-  createdBy = createdBy,
-  createdAt = createdAt.toLocalDateTimeInLondon(),
-  updatedBy = updatedBy,
-  updatedAt = updatedAt.toLocalDateTimeInLondon(),
+  createdBy = checkNotNull(createdBy) { "Cannot map an Imprisonment Status that has no createdBy" },
+  createdAt = checkNotNull(createdAt) { "Cannot map an Imprisonment Status that has no createdAt" },
+  updatedBy = checkNotNull(updatedBy) { "Cannot map an Imprisonment Status that has no updatedBy" },
+  updatedAt = checkNotNull(updatedAt) { "Cannot map an Imprisonment Status that has no updatedAt" },
 )
 
-/**
- * Converts a UK local date-time to an Instant.
- *
- * At the autumn clock change a local time can occur two times. Then the earlier offset (BST) is used.
- * At the spring clock change a local time can be missing. Then the time moves forward by the length of the gap.
- */
-internal fun LocalDateTime.toInstantInLondon(): Instant = atZone(EUROPE_LONDON).toInstant()
-
-internal fun Instant.toLocalDateTimeInLondon(): LocalDateTime = LocalDateTime.ofInstant(this, EUROPE_LONDON)
+fun EntitySourceSystem.toApiSourceSystem(): ApiSourceSystem = when (this) {
+  EntitySourceSystem.DPS -> ApiSourceSystem.DPS
+  EntitySourceSystem.LEGACY -> ApiSourceSystem.LEGACY
+}

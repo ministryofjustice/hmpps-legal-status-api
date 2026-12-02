@@ -3,14 +3,16 @@ package uk.gov.justice.digital.hmpps.legalstatusapi.mapper
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.anOffenderImprisonmentStatusEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertThat
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.assertThat
-import java.time.Instant
 import java.time.LocalDateTime
 import java.util.UUID
+import org.assertj.core.api.Assertions.assertThat as assertThatObject
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem as ApiSourceSystem
 
 class ImprisonmentStatusMappersTest {
@@ -18,7 +20,7 @@ class ImprisonmentStatusMappersTest {
   @Nested
   inner class SyncCreateImprisonmentStatusRequestToEntity {
     @Test
-    fun `should map request to entity with source LEGACY`() {
+    fun `should map request to entity with source LEGACY and unchanged audit times`() {
       // Given
       val request = aSyncCreateImprisonmentStatusRequest(
         prisonNumber = "A1234BC",
@@ -26,9 +28,9 @@ class ImprisonmentStatusMappersTest {
         status = "SENT03",
         comment = "A comment",
         createdBy = "CREATOR",
-        createdAt = LocalDateTime.parse("2026-01-10T09:30:00"),
+        createdAt = LocalDateTime.parse("2026-07-15T09:30:00"),
         updatedBy = "UPDATER",
-        updatedAt = LocalDateTime.parse("2026-01-11T10:45:00"),
+        updatedAt = LocalDateTime.parse("2026-07-16T10:45:00"),
       )
 
       // When
@@ -42,10 +44,10 @@ class ImprisonmentStatusMappersTest {
         .hasSource(SourceSystem.LEGACY)
         .hasComment("A comment")
         .wasCreatedBy("CREATOR")
-        .wasCreatedAt(Instant.parse("2026-01-10T09:30:00Z"))
+        .wasCreatedAt(LocalDateTime.parse("2026-07-15T09:30:00"))
         .wasUpdatedBy("UPDATER")
-        .wasUpdatedAt(Instant.parse("2026-01-11T10:45:00Z"))
-      org.assertj.core.api.Assertions.assertThat(actual.id).isNull()
+        .wasUpdatedAt(LocalDateTime.parse("2026-07-16T10:45:00"))
+      assertThatObject(actual.id).isNull()
     }
 
     @Test
@@ -61,27 +63,35 @@ class ImprisonmentStatusMappersTest {
     }
 
     @Test
-    fun `should convert summer local times using BST`() {
+    fun `should keep the request audit values after Spring Data auditing has set them`() {
       // Given
-      val request = aSyncCreateImprisonmentStatusRequest(
-        createdAt = LocalDateTime.parse("2026-07-15T09:30:00"),
-        updatedAt = LocalDateTime.parse("2026-07-16T00:30:00"),
-      )
+      val entity = aSyncCreateImprisonmentStatusRequest(
+        createdBy = "CREATOR",
+        createdAt = LocalDateTime.parse("2026-01-10T09:30:00"),
+        updatedBy = "UPDATER",
+        updatedAt = LocalDateTime.parse("2026-01-11T10:45:00"),
+      ).toEntity()
+
+      // Simulate AuditingEntityListener, which runs before the entity's own @PrePersist callback
+      entity.createdAt = LocalDateTime.parse("2030-01-01T00:00:00")
+      entity.updatedAt = LocalDateTime.parse("2030-01-01T00:00:00")
 
       // When
-      val actual = request.toEntity()
+      entity.applyHistoricAuditValues()
 
       // Then
-      assertThat(actual)
-        .wasCreatedAt(Instant.parse("2026-07-15T08:30:00Z"))
-        .wasUpdatedAt(Instant.parse("2026-07-15T23:30:00Z"))
+      assertThat(entity)
+        .wasCreatedBy("CREATOR")
+        .wasCreatedAt(LocalDateTime.parse("2026-01-10T09:30:00"))
+        .wasUpdatedBy("UPDATER")
+        .wasUpdatedAt(LocalDateTime.parse("2026-01-11T10:45:00"))
     }
   }
 
   @Nested
   inner class EntityToImprisonmentStatusResponse {
     @Test
-    fun `should map entity to response`() {
+    fun `should map entity to response with unchanged audit times`() {
       // Given
       val id = UUID.randomUUID()
       val entity = anOffenderImprisonmentStatusEntity(
@@ -92,9 +102,9 @@ class ImprisonmentStatusMappersTest {
         source = SourceSystem.LEGACY,
         comment = "A comment",
         createdBy = "CREATOR",
-        createdAt = Instant.parse("2026-01-10T09:30:00Z"),
+        createdAt = LocalDateTime.parse("2026-07-15T09:30:00"),
         updatedBy = "UPDATER",
-        updatedAt = Instant.parse("2026-07-15T08:30:00Z"),
+        updatedAt = LocalDateTime.parse("2026-07-16T10:45:00"),
       )
 
       // When
@@ -109,43 +119,52 @@ class ImprisonmentStatusMappersTest {
         .hasSource(ApiSourceSystem.LEGACY)
         .hasComment("A comment")
         .wasCreatedBy("CREATOR")
-        .wasCreatedAt(LocalDateTime.parse("2026-01-10T09:30:00"))
+        .wasCreatedAt(LocalDateTime.parse("2026-07-15T09:30:00"))
         .wasUpdatedBy("UPDATER")
-        .wasUpdatedAt(LocalDateTime.parse("2026-07-15T09:30:00"))
-    }
-
-    @Test
-    fun `should map DPS source`() {
-      // Given
-      val entity = anOffenderImprisonmentStatusEntity(id = UUID.randomUUID(), source = SourceSystem.DPS)
-
-      // When
-      val actual = entity.toImprisonmentStatusResponse()
-
-      // Then
-      assertThat(actual).hasSource(ApiSourceSystem.DPS)
+        .wasUpdatedAt(LocalDateTime.parse("2026-07-16T10:45:00"))
     }
 
     @Test
     fun `should throw given entity has no id`() {
       // Given
-      val entity = anOffenderImprisonmentStatusEntity(id = null)
+      val entity = aSavedEntity().apply { id = null }
 
       // When / Then
       assertThatThrownBy { entity.toImprisonmentStatusResponse() }
         .isInstanceOf(IllegalStateException::class.java)
-        .hasMessage("Cannot map an Imprisonment Status that has no ID")
+        .hasMessage("Cannot map an Imprisonment Status that has no id")
     }
+
+    @Test
+    fun `should throw given entity has no audit values`() {
+      // Given
+      val entity = aSavedEntity().apply { createdAt = null }
+
+      // When / Then
+      assertThatThrownBy { entity.toImprisonmentStatusResponse() }
+        .isInstanceOf(IllegalStateException::class.java)
+        .hasMessage("Cannot map an Imprisonment Status that has no createdAt")
+    }
+
+    private fun aSavedEntity() = anOffenderImprisonmentStatusEntity(
+      id = UUID.randomUUID(),
+      createdBy = "CREATOR",
+      createdAt = LocalDateTime.parse("2026-07-15T09:30:00"),
+      updatedBy = "UPDATER",
+      updatedAt = LocalDateTime.parse("2026-07-16T10:45:00"),
+    )
   }
 
-  @Test
-  fun `should give back the same local time after a round trip`() {
-    // Given
-    val winter = LocalDateTime.parse("2026-12-01T09:30:00.123456")
-    val summer = LocalDateTime.parse("2026-06-01T09:30:00.123456")
+  @Nested
+  inner class SourceSystemToApiSourceSystem {
+    @ParameterizedTest
+    @EnumSource(SourceSystem::class)
+    fun `should map every entity source system to the API source system with the same name`(source: SourceSystem) {
+      // When
+      val actual = source.toApiSourceSystem()
 
-    // When / Then
-    org.assertj.core.api.Assertions.assertThat(winter.toInstantInLondon().toLocalDateTimeInLondon()).isEqualTo(winter)
-    org.assertj.core.api.Assertions.assertThat(summer.toInstantInLondon().toLocalDateTimeInLondon()).isEqualTo(summer)
+      // Then
+      assertThatObject(actual.name).isEqualTo(source.name)
+    }
   }
 }
