@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Legal Status API
-  version: '0.0.6'
+  version: '0.0.7'
   summary: Legal Status API
   description: | 
     REST API documentation for the HMPPS Legal Status service.
@@ -159,6 +159,48 @@ paths:
         '400':
           $ref: '#/components/responses/400Error'
           description: There was a problem with the request, such as a prison number that is not valid.
+    post:
+      summary: Replaces all Imprisonment Statuses for a prisoner as part of migration.
+      description: |
+        **Replaces all** Imprisonment Statuses for the specified prisoner with the Imprisonment Statuses in the request body.
+        
+        The request body contains an array where each object contains the legacy composite key (NOMIS bookingID and sequence
+        number) and the Imprisonment Status to create.
+
+        The response body contains an array where each object contains the legacy composite key (NOMIS bookingID and sequence
+        number) and the DPS ID of the record created.
+        
+        **This operation replaces all records for the prisoner.** All existing Imprisonment Statuses are deleted before 
+        the new ones are created.
+        
+        The operation is performed in a single database transaction. All creates must succeed for the entire operation 
+        to be successful.  
+        If any part of the process fails, the entire transaction including the deletes is rolled back.  
+        **All insertions succeed, or none of them do.** 
+
+        **Role Requirements:**
+        Access to this endpoint requires one of the following roles:
+          - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
+      tags:
+        - Sync
+      operationId: sync-migration-create-imprisonmentStatuses
+      requestBody:
+        $ref: '#/components/requestBodies/SyncMigrationCreateImprisonmentStatuses'
+      responses:
+        '201':
+          $ref: '#/components/responses/SyncMigrationCreateImprisonmentStatuses'
+          description: | 
+            An object describing the legacy composite keys from the request along with the DPS IDs of the corresponding 
+            created Imprisonment Status records.
+        '400':
+          $ref: '#/components/responses/400Error'
+          description: There was a problem with the request, such as a prison number that is not valid.
+        '500':
+          $ref: '#/components/responses/500Error'
+          description: | 
+            The server encountered an error creating the Imprisonment Statuses and has rolled back the entire transaction.  
+            The `developerMessage` field contains the exception class name and a Sentry reference to allow investigation.
+
 
 components:
   # --------------------------------------------------------------------------------
@@ -278,6 +320,25 @@ components:
         - $ref: '#/components/schemas/CreateImprisonmentStatusRequest'
         - $ref: '#/components/schemas/AuditedResource'
 
+    SyncMigrationCreateImprisonmentStatusesRequest:
+      title: SyncMigrationCreateImprisonmentStatusesRequest
+      description: |
+        TBC
+      properties:
+        imprisonmentStatuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncMigrationCreateImprisonmentStatusRequest'
+      required:
+        - imprisonmentStatuses
+
+    SyncMigrationCreateImprisonmentStatusRequest:
+      title: SyncMigrationCreateImprisonmentStatusRequest
+      description: Object describing a single Imprisonment Status to be created. Also contains the legacy composite key.
+      allOf:
+        - $ref: '#/components/schemas/LegacyCompositeKey'
+        - $ref: '#/components/schemas/SyncCreateImprisonmentStatusRequest'
+
     ImprisonmentStatusResponse:
       title: ImprisonmentStatusResponse
       description: Object describing a single Imprisonment Status
@@ -323,6 +384,55 @@ components:
       required:
         - imprisonmentStatuses
 
+    SyncMigrationBulkCreateImprisonmentStatusesResponse:
+      title: SyncMigrationBulkCreateImprisonmentStatusesResponse
+      description: |
+        Object describing legacy composite keys and DPS IDs of created Imprisonment Statuses for a prisoner, 
+        requested by the Migration process.
+      properties:
+        createdImprisonmentStatusIds:
+          type: array
+          description: |
+            A list of legacy composite keys and corresponding IDs of created Imprisonment Statuses. The list is empty 
+            if there are none.
+          items:
+            $ref: '#/components/schemas/ImprisonmentStatusIdMapping'
+      required:
+        - createdImprisonmentStatusIds
+
+    LegacyCompositeKey:
+      title: LegacyCompositeKey
+      description: Object containing the fields that make up an Imprisonment Status composite key in the legacy system.
+      properties:
+        nomisBookingId:
+          type: long
+          description: The prisoner's booking ID in NOMIS
+          example: 123456
+        nomisSequenceNumber:
+          type: long
+          description: The sequence number of the Imprisonment Status in NOMIS
+          example: 1
+      required:
+        - nomisBookingId
+        - nomisSequenceNumber
+
+    ImprisonmentStatusIdMapping:
+      title: ImprisonmentStatusIdMapping
+      description: | 
+        Object describing the legacy composite key and DPS ID for an Imprisonment Status.  
+        Used only by the sync migration operations.
+      allOf:
+        - $ref: '#/components/schemas/LegacyCompositeKey'
+      properties:
+        dpsId:
+          type: string
+          format: uuid
+          description: The identifier of the Imprisonment Status in DPS
+          example: c88a6c48-97e2-4c04-93b5-98619966447b
+      required:
+        - dpsId
+
+
   # --------------------------------------------------------------------------------
   # Request Body Definitions
   # --------------------------------------------------------------------------------
@@ -339,6 +449,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/SyncUpdateImprisonmentStatusRequest'
+    SyncMigrationCreateImprisonmentStatuses:
+      description: Request body to allow the Sync process to replace all Imprisonment Status records for a prisoner.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SyncMigrationCreateImprisonmentStatusesRequest'
 
   # --------------------------------------------------------------------------------
   # Response Body Definitions
@@ -403,6 +519,27 @@ components:
           example:
             status: 409
             userMessage: 'A resource already exists for prisoner [A1234BC]'
+    500Error:
+      description: Error response for a HTTP 500 describing a server error.
+      headers:
+        Access-Control-Allow-Origin:
+          schema:
+            type: string
+        Access-Control-Allow-Methods:
+          schema:
+            type: string
+        Access-Control-Allow-Headers:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 500
+            userMessage: 'Error creating record'
+            developerMessage: 'SomeException: 0000000000000000'
+
     SyncCreateImprisonmentStatus:
       description: Response body representing the single Imprisonment Status that has been created by the Sync process.
       content:
@@ -427,6 +564,14 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ImprisonmentStatusesResponse'
+    SyncMigrationCreateImprisonmentStatuses:
+      description: | 
+        Response body representing all legacy composite keys and DPS IDs of created Imprisonment Statuses for a prisoner, 
+        requested by the Migration process.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SyncMigrationBulkCreateImprisonmentStatusesResponse'
 
   parameters:
     prisonNumberPathParameter:
