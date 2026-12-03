@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.HAS_SYNC_RO
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.HAS_SYNC_RW
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem
@@ -34,7 +35,7 @@ class ImprisonmentStatusSyncResource(
   fun syncCreateImprisonmentStatus(@Valid @RequestBody requestBody: SyncCreateImprisonmentStatusRequest): ImprisonmentStatusResponse = imprisonmentStatusSyncService.createImprisonmentStatus(requestBody)
 
   @GetMapping("/{imprisonmentStatusId}")
-  @PreAuthorize(HAS_SYNC_RW)
+  @PreAuthorize(HAS_SYNC_RO)
   fun syncGetImprisonmentStatus(@PathVariable imprisonmentStatusId: UUID): ImprisonmentStatusResponse {
     // TODO - replace with real implementation: look up the Imprisonment Status, and return 404 if it is not found
     val now = LocalDateTime.now()

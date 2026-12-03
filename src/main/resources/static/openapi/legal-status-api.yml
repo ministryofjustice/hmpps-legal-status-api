@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Legal Status API
-  version: '0.0.8'
+  version: '0.0.9'
   summary: Legal Status API
   description: | 
     REST API documentation for the HMPPS Legal Status service.
@@ -34,9 +34,14 @@ tags:
       The Sync endpoints are specifically and exclusively to facilitate NOMIS sync processes by the Syscon sync process.  
       **These endpoints must not be used for any other purpose or consumer**
       
-      Refer to the documentation for the individual endpoint/methods, but requests to all Sync endpoints require one of
-      the roles:
+      Refer to the documentation for the individual endpoint/methods, but requests to Sync endpoints that read data 
+      require one of the roles:
+      - `ROLE_LEGAL_STATUS__SYNC__RO` (Read-Only)
       - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
+      
+      and requests to Sync endpoints that create or mutate data require the role:
+      - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
+      
 
 paths:
   '/temp/legacy/imprisonment-status/{prisonNumber}':
@@ -56,7 +61,7 @@ paths:
         Creates a new Imprisonment Status using the specified request body.
         
         **Role Requirements:**
-        Access to this endpoint requires one of the following roles:
+        Access to this endpoint requires the following role:
           - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
       tags:
         - Sync
@@ -81,6 +86,7 @@ paths:
 
         **Role Requirements:**
         Access to this endpoint requires one of the following roles:
+          - `ROLE_LEGAL_STATUS__SYNC__RO` (Read-Only)
           - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
       tags:
         - Sync
@@ -101,7 +107,7 @@ paths:
         Updates the specified Imprisonment Status using the specified request body.
 
         **Role Requirements:**
-        Access to this endpoint requires one of the following roles:
+        Access to this endpoint requires the following role:
           - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
       tags:
         - Sync
@@ -124,7 +130,7 @@ paths:
         Hard-deletes the specified Imprisonment Status.
         
         **Role Requirements:**
-        Access to this endpoint requires one of the following roles:
+        Access to this endpoint require the following role:
           - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
       tags:
         - Sync
@@ -149,6 +155,7 @@ paths:
 
         **Role Requirements:**
         Access to this endpoint requires one of the following roles:
+          - `ROLE_LEGAL_STATUS__SYNC__RO` (Read-Only)
           - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
       tags:
         - Sync
@@ -180,7 +187,7 @@ paths:
         **All insertions succeed, or none of them do.** 
 
         **Role Requirements:**
-        Access to this endpoint requires one of the following roles:
+        Access to this endpoint requires the following role:
           - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
       tags:
         - Sync
