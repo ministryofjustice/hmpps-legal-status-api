@@ -206,6 +206,9 @@ The following environment variables are required in order for the app to start:
 | PRISONER_SEARCH_API_URL                 | The URL of the Prisoner Search API                                              |
 | PRISONER_SEARCH_API_CLIENT_ID           | hmpps-auth oauth2 client-id for connecting to the Prisoner Search API           |
 | PRISONER_SEARCH_API_CLIENT_SECRET       | hmpps-auth oauth2 client-secret for connecting to the Prisoner Search API       |
+| PRISON_API_URL                 | The URL of the Prison API                                              |
+| PRISON_API_CLIENT_ID           | hmpps-auth oauth2 client-id for connecting to the Prison API           |
+| PRISON_API_CLIENT_SECRET       | hmpps-auth oauth2 client-secret for connecting to the Prison API       |
 | MANAGE_OFFENCES_API_URL                 | The URL of the Manage Offences API                                              |
 | MANAGE_OFFENCES_API_CLIENT_ID           | hmpps-auth oauth2 client-id for connecting to the Manage Offences API           |
 | MANAGE_OFFENCES_API_CLIENT_SECRET       | hmpps-auth oauth2 client-secret for connecting to the Manage Offences API       |
