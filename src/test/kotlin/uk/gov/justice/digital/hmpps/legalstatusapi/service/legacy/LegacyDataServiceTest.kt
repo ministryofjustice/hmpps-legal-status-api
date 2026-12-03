@@ -364,7 +364,7 @@ class LegacyDataServiceTest {
       val saveArgumentCaptor = ArgumentCaptor.forClass(ImprisonmentStatusCalculatedAtEntity::class.java)
       verify(imprisonmentStatusCalculatedAtRepository).save(saveArgumentCaptor.capture())
       assertThat(saveArgumentCaptor.value.prisonNumber).isEqualTo(prisonNumber)
-      assertThat(saveArgumentCaptor.value.calculatedAt).isEqualTo(Instant.now(clock))
+      assertThat(saveArgumentCaptor.value.calculatedAt).isEqualTo(LocalDateTime.now(clock))
       verify(imprisonmentStatusCalculatedAtRepository).deleteById(prisonNumber)
     }
 
@@ -372,7 +372,7 @@ class LegacyDataServiceTest {
     fun `should release the lock record given the prisoner has had an imprisonment status calculated before and RaS returns no charges`() {
       // Given
       val prisonNumber = randomValidPrisonNumber()
-      val now = Instant.now(clock)
+      val now = LocalDateTime.now(clock)
       given(prisonerSearchApiClient.getPrisoner(any())).willReturn(aValidPrisoner(prisonNumber = prisonNumber))
       given(remandAndSentencingApiClient.getPrisonerCharges(any(), anyOrNull(), anyOrNull())).willReturn(aRasPrisonerCharges())
 
@@ -462,7 +462,7 @@ class LegacyDataServiceTest {
       val saveArgumentCaptor = ArgumentCaptor.forClass(ImprisonmentStatusCalculatedAtEntity::class.java)
       verify(imprisonmentStatusCalculatedAtRepository).save(saveArgumentCaptor.capture())
       assertThat(saveArgumentCaptor.value.prisonNumber).isEqualTo(prisonNumber)
-      assertThat(saveArgumentCaptor.value.calculatedAt).isEqualTo(Instant.now(clock))
+      assertThat(saveArgumentCaptor.value.calculatedAt).isEqualTo(LocalDateTime.now(clock))
       verify(imprisonmentStatusCalculatedAtRepository).deleteById(prisonNumber)
     }
 
@@ -470,7 +470,7 @@ class LegacyDataServiceTest {
     fun `should release the lock record given the prisoner has had an imprisonment status calculated before and the prisoners current period of custody is concluded`() {
       // Given
       val prisonNumber = randomValidPrisonNumber()
-      val now = Instant.now(clock)
+      val now = LocalDateTime.now(clock)
       given(prisonerSearchApiClient.getPrisoner(any())).willReturn(aValidPrisoner(prisonNumber = prisonNumber))
       given(personLocationApiClient.getLatestPeriodOfCustody(any())).willReturn(
         aValidPeriodOfCustody(concludedAt = LocalDateTime.parse("2025-01-20T09:00:00")),
@@ -522,7 +522,7 @@ class LegacyDataServiceTest {
       verify(imprisonmentStatusCalculatedAtRepository).save(saveArgumentCaptor.capture())
       val saveArgument = saveArgumentCaptor.value
       assertThat(saveArgument.prisonNumber).isEqualTo(prisonNumber)
-      assertThat(saveArgument.calculatedAt).isEqualTo(Instant.now(clock))
+      assertThat(saveArgument.calculatedAt).isEqualTo(LocalDateTime.now(clock))
 
       verify(imprisonmentStatusCalculatedAtRepository).deleteById(prisonNumber)
     }
@@ -531,7 +531,7 @@ class LegacyDataServiceTest {
     fun `should not calculate Imprisonment Status given the prisoner has had an imprisonment status calculated before and an API throws an exception`() {
       // Given
       val prisonNumber = randomValidPrisonNumber()
-      val now = Instant.now(clock)
+      val now = LocalDateTime.now(clock)
 
       // It doesn't matter which API throws. The behaviour that we are asserting will be the same
       given(prisonerSearchApiClient.getPrisoner(any())).willThrow(
@@ -581,7 +581,7 @@ class LegacyDataServiceTest {
     fun `should not calculate Imprisonment Status given the prisoner has had an imprisonment status calculated within the threshold`() {
       // Given
       val prisonNumber = randomValidPrisonNumber()
-      val now = Instant.now(clock)
+      val now = LocalDateTime.now(clock)
 
       // Prisoner has had an Imprisonment Status calculated before. It was calculated recently within the threshold
       val previousCalculatedAt = now.minus(1, ChronoUnit.SECONDS)

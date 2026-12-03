@@ -152,6 +152,25 @@ Or to apply to all Intellij projects:
 
 `./gradlew addKtlintFormatGitPreCommitHook`
 
+### Timestamps
+
+All timestamps throughout the service are non-zoned, Europe/London local values (UK local time, which is GMT in winter 
+and BST in summer; colloquially "BST").
+
+Database columns use timestamp without time zone, holding Europe/London wall-clock time. Application code uses 
+`java.time.LocalDateTime` for these fields.
+
+This service's REST API uses `java.time.LocalDateTime` for all `date-time` fields in all request and response objects
+and the value is always a non-zoned Europe/London value.
+
+`date-time` fields in response bodies from other service API calls that carry a zone or offset are explicitly converted 
+to Europe/London before being stored.
+
+The runtime as provided by the `Dockerfile` is explicitly and intentionally set to run with TZ=Europe/London.
+
+In short: the database is read and written as UK local time, consistently, with conversion happening only at the inbound 
+boundary where external data carries an offset.
+
 ### Environment variables
 
 The following environment variables are required in order for the app to start:

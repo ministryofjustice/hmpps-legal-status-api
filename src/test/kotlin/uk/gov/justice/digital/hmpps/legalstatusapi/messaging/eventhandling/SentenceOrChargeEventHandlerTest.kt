@@ -18,6 +18,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy.ImprisonmentStatusComparisonService
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy.RecentImprisonmentStatusExistsException
 import java.time.Instant
+import java.time.LocalDateTime
 
 @ExtendWith(MockitoExtension::class)
 class SentenceOrChargeEventHandlerTest {
@@ -63,7 +64,7 @@ class SentenceOrChargeEventHandlerTest {
     )
 
     given(imprisonmentStatusComparisonService.compare(any(), any()))
-      .willThrow(RecentImprisonmentStatusExistsException(prisonNumber, occurredAt))
+      .willThrow(RecentImprisonmentStatusExistsException(prisonNumber, LocalDateTime.now()))
 
     // When
     handler.handle(domainEvent)
