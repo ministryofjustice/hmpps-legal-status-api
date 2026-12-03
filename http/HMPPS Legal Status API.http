@@ -53,3 +53,154 @@ Accept: application/json
 POST {{legal_status_base_url}}/temp/legacy/imprisonment-status/slack-notification
 Authorization: Bearer {{$auth.token("Legal Status API")}}
 Accept: application/json
+
+###
+# Sync and Migration
+#
+# These requests call the deployed environment. They use the "Legal Status API - Sync" auth profile, because the
+# endpoints need the role ROLE_LEGAL_STATUS__SYNC__RW. See README.md.
+#
+# Run "Sync - create" first. It saves the ID of the new Imprisonment Status, which the get, update and delete requests use.
+# Date-times are UK local time with no time zone.
+# "Sync - create" writes a real record to the database. The comment marks it as test data.
+
+###
+# @name Sync - create an Imprisonment Status - dev deployed env
+< {%
+    request.variables.set("prisonNumber", "A3390EC")
+%}
+POST {{legal_status_base_url}}/sync/imprisonment-status
+Authorization: Bearer {{$auth.token("Legal Status API - Sync")}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "prisonNumber": "{{prisonNumber}}",
+  "prisonId": "BXI",
+  "status": "SENT03",
+  "comment": "Test data created by HTTP Client request",
+  "createdBy": "AUSER",
+  "createdAt": "2026-12-01T09:30:00",
+  "updatedBy": "AUSER",
+  "updatedAt": "2026-12-01T09:30:00"
+}
+
+> {%
+    client.test("Status is 201 Created", function () {
+        client.assert(response.status === 201, "Expected 201 but was " + response.status);
+    });
+    client.global.set("imprisonmentStatusId", response.body.id);
+%}
+
+###
+# @name Sync - get an Imprisonment Status - dev deployed env
+# Uses the imprisonmentStatusId from "Sync - create"
+GET {{legal_status_base_url}}/sync/imprisonment-status/{{imprisonmentStatusId}}
+Authorization: Bearer {{$auth.token("Legal Status API - Sync")}}
+Accept: application/json
+
+> {%
+    client.test("Status is 200 OK", function () {
+        client.assert(response.status === 200, "Expected 200 but was " + response.status);
+    });
+%}
+
+###
+# @name Sync - update an Imprisonment Status - dev deployed env
+# Uses the imprisonmentStatusId from "Sync - create"
+< {%
+    request.variables.set("prisonNumber", "A3390EC")
+%}
+PUT {{legal_status_base_url}}/sync/imprisonment-status/{{imprisonmentStatusId}}
+Authorization: Bearer {{$auth.token("Legal Status API - Sync")}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "prisonNumber": "{{prisonNumber}}",
+  "prisonId": "BXI",
+  "status": "SENT03",
+  "comment": "Test data updated by HTTP Client request",
+  "createdBy": "AUSER",
+  "createdAt": "2026-12-01T09:30:00",
+  "updatedBy": "AUSER",
+  "updatedAt": "2026-12-01T10:45:00"
+}
+
+> {%
+    client.test("Status is 200 OK", function () {
+        client.assert(response.status === 200, "Expected 200 but was " + response.status);
+    });
+%}
+
+###
+# @name Sync - delete an Imprisonment Status - dev deployed env
+# Uses the imprisonmentStatusId from "Sync - create"
+DELETE {{legal_status_base_url}}/sync/imprisonment-status/{{imprisonmentStatusId}}
+Authorization: Bearer {{$auth.token("Legal Status API - Sync")}}
+
+> {%
+    client.test("Status is 204 No Content", function () {
+        client.assert(response.status === 204, "Expected 204 but was " + response.status);
+    });
+%}
+
+###
+# @name Migration - create the Imprisonment Statuses for a prisoner - dev deployed env
+< {%
+    request.variables.set("prisonNumber", "A3390EC")
+%}
+POST {{legal_status_base_url}}/sync/migration/{{prisonNumber}}
+Authorization: Bearer {{$auth.token("Legal Status API - Sync")}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "imprisonmentStatuses": [
+    {
+      "nomisBookingId": 123456,
+      "nomisSequenceNumber": 1,
+      "prisonNumber": "{{prisonNumber}}",
+      "prisonId": "BXI",
+      "status": "RX",
+      "comment": "Test data created by HTTP Client request",
+      "createdBy": "AUSER",
+      "createdAt": "2026-11-01T09:30:00",
+      "updatedBy": "AUSER",
+      "updatedAt": "2026-11-01T09:30:00"
+    },
+    {
+      "nomisBookingId": 123456,
+      "nomisSequenceNumber": 2,
+      "prisonNumber": "{{prisonNumber}}",
+      "prisonId": "BXI",
+      "status": "SENT03",
+      "comment": "Test data created by HTTP Client request",
+      "createdBy": "AUSER",
+      "createdAt": "2026-12-01T09:30:00",
+      "updatedBy": "AUSER",
+      "updatedAt": "2026-12-01T09:30:00"
+    }
+  ]
+}
+
+> {%
+    client.test("Status is 201 Created", function () {
+        client.assert(response.status === 201, "Expected 201 but was " + response.status);
+    });
+%}
+
+###
+# @name Migration - get the Imprisonment Statuses for a prisoner - dev deployed env
+< {%
+    request.variables.set("prisonNumber", "A3390EC")
+%}
+GET {{legal_status_base_url}}/sync/migration/{{prisonNumber}}
+Authorization: Bearer {{$auth.token("Legal Status API - Sync")}}
+Accept: application/json
+
+> {%
+    client.test("Status is 200 OK", function () {
+        client.assert(response.status === 200, "Expected 200 but was " + response.status);
+    });
+%}
