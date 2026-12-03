@@ -1,0 +1,14 @@
+{
+  "jiraReference": "IS-225",
+  "receptionDate": "2023-11-18",
+  "previousPeriodConcludedAt": "2026-06-04T10:02:35.000000",
+  "currentPeriodConcludedAt": null,
+  "expectedStatus": "NOT_CALCULATED",
+  "rasData": {
+    "personCharges": {
+      "charges": []
+    },
+    "sentenceTypeDetails": {}
+  },
+  "offenceSeverities": {}
+}
