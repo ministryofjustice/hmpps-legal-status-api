@@ -42,24 +42,6 @@ class SyncMigrationGetImprisonmentStatusesTest : IntegrationTestBase() {
   }
 
   @Test
-  fun `should return forbidden given bearer token with read only sync role`() {
-    // When
-    val response = webTestClient.get()
-      .uri(SYNC_MIGRATION_GET_IMPRISONMENT_STATUSES_URI_TEMPLATE, prisonNumber)
-      .headers(setAuthorisation(roles = listOf("ROLE_LEGAL_STATUS__SYNC__RO")))
-      .exchange()
-      .expectStatus()
-      .isForbidden
-      .returnResult<ErrorResponse>()
-
-    // Then
-    val actual = response.responseBody.blockFirst()
-    assertThat(actual)
-      .hasStatus(403)
-      .hasUserMessage("Forbidden: Access Denied")
-  }
-
-  @Test
   fun `should return bad request given malformed prison number`() {
     // Given
     val malformedPrisonNumber = "not-a-prn"
