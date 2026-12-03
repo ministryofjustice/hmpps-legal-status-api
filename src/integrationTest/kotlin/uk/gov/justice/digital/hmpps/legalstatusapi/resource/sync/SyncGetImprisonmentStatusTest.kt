@@ -96,9 +96,6 @@ class SyncGetImprisonmentStatusTest : IntegrationTestBase() {
     val actual = response.responseBody.blockFirst()
     assertThat(actual)
       .hasStatus(404)
-//      .hasUserMessageContaining("java.util.UUID")
-
-    println(actual)
   }
 
   @Test

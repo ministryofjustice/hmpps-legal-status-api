@@ -45,4 +45,16 @@ class ImprisonmentStatusSyncService(
   } catch (_: Exception) {
     throw ImprisonmentStatusEntityNotFoundException(id)
   }
+
+  /**
+   * Delete a DPS Imprisonment Status by its ID
+   *
+   * @throws ImprisonmentStatusEntityNotFoundException if the entity is not found
+   */
+  @Transactional
+  fun deleteImprisonmentStatus(id: UUID) = try {
+    offenderImprisonmentStatusRepository.deleteById(id)
+  } catch (_: Exception) {
+    throw ImprisonmentStatusEntityNotFoundException(id)
+  }
 }

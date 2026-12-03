@@ -64,6 +64,6 @@ class ImprisonmentStatusSyncResource(
   @PreAuthorize(HAS_SYNC_RW)
   @ResponseStatus(HttpStatus.NO_CONTENT)
   fun syncDeleteImprisonmentStatus(@PathVariable imprisonmentStatusId: UUID) {
-    // TODO - replace with real implementation: delete the Imprisonment Status, and return 404 if it is not found
+    imprisonmentStatusSyncService.deleteImprisonmentStatus(imprisonmentStatusId)
   }
 }
