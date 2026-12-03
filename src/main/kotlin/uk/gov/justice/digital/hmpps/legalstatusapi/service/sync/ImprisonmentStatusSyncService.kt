@@ -8,6 +8,8 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncCreateImprisonmentStatusRequest
+import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.ImprisonmentStatusEntityNotFoundException
+import java.util.UUID
 
 private val log = KotlinLogging.logger {}
 
@@ -30,5 +32,17 @@ class ImprisonmentStatusSyncService(
     val saved = offenderImprisonmentStatusRepository.save(request.toEntity())
     log.info { "Created Imprisonment Status [${saved.id}] from sync for prisoner [${saved.prisonNumber}]" }
     return saved.toImprisonmentStatusResponse()
+  }
+
+  /**
+   * Returns a DPS Imprisonment Status by its ID
+   *
+   * @throws ImprisonmentStatusEntityNotFoundException if the entity is not found
+   */
+  @Transactional
+  fun getImprisonmentStatus(id: UUID): ImprisonmentStatusResponse = try {
+    offenderImprisonmentStatusRepository.getReferenceById(id).toImprisonmentStatusResponse()
+  } catch (_: Exception) {
+    throw ImprisonmentStatusEntityNotFoundException(id)
   }
 }

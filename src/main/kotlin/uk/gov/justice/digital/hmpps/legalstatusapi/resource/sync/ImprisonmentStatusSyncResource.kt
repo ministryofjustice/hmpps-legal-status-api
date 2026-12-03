@@ -36,22 +36,7 @@ class ImprisonmentStatusSyncResource(
 
   @GetMapping("/{imprisonmentStatusId}")
   @PreAuthorize(HAS_SYNC_RO)
-  fun syncGetImprisonmentStatus(@PathVariable imprisonmentStatusId: UUID): ImprisonmentStatusResponse {
-    // TODO - replace with real implementation: look up the Imprisonment Status, and return 404 if it is not found
-    val now = LocalDateTime.now()
-    return ImprisonmentStatusResponse(
-      id = imprisonmentStatusId,
-      prisonNumber = "A1234BC",
-      prisonId = "BXI",
-      status = "SENT03",
-      source = SourceSystem.DPS,
-      comment = "A comment",
-      createdBy = "AUSER",
-      createdAt = now,
-      updatedBy = "AUSER",
-      updatedAt = now,
-    )
-  }
+  fun syncGetImprisonmentStatus(@PathVariable imprisonmentStatusId: UUID): ImprisonmentStatusResponse = imprisonmentStatusSyncService.getImprisonmentStatus(imprisonmentStatusId)
 
   @PutMapping("/{imprisonmentStatusId}")
   @PreAuthorize(HAS_SYNC_RW)

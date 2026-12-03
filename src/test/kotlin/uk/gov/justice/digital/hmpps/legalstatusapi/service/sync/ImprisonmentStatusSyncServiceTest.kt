@@ -1,6 +1,9 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.service.sync
 
+import jakarta.persistence.EntityNotFoundException
+import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.assertj.core.api.Assertions.catchThrowableOfType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.InjectMocks
@@ -11,12 +14,16 @@ import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.given
 import org.mockito.kotlin.verify
 import org.springframework.dao.DataIntegrityViolationException
+import uk.gov.justice.digital.hmpps.legalstatusapi.aValidReference
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.OffenderImprisonmentStatusEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.anOffenderImprisonmentStatusEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertThat
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
+import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.assertThat
+import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.ImprisonmentStatusEntityNotFoundException
 import java.time.LocalDateTime
 import java.util.UUID
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem as ApiSourceSystem
@@ -88,5 +95,64 @@ class ImprisonmentStatusSyncServiceTest {
     // When / Then
     assertThatThrownBy { service.createImprisonmentStatus(aSyncCreateImprisonmentStatusRequest()) }
       .isInstanceOf(DataIntegrityViolationException::class.java)
+  }
+
+  @Test
+  fun `should get Imprisonment Status by its ID`() {
+    // Given
+    val id = aValidReference()
+    val prisonNumber = randomValidPrisonNumber()
+    val createdAt = LocalDateTime.now().minusMinutes(1)
+    val updatedAt = createdAt
+
+    val offenderImprisonmentStatusEntity = anOffenderImprisonmentStatusEntity(
+      id = id,
+      prisonNumber = prisonNumber,
+      prisonId = "BXI",
+      imprisonmentStatus = "SENT03",
+      source = SourceSystem.DPS,
+      comment = "A comment",
+      createdAt = createdAt,
+      createdBy = "AUSER",
+      updatedAt = updatedAt,
+      updatedBy = "AUSER",
+    )
+    given(offenderImprisonmentStatusRepository.getReferenceById(any()))
+      .willReturn(offenderImprisonmentStatusEntity)
+
+    // When
+    val actual = service.getImprisonmentStatus(id)
+
+    // Then
+    verify(offenderImprisonmentStatusRepository).getReferenceById(id)
+    assertThat(actual)
+      .hasId(id)
+      .isForPrisonNumber(prisonNumber)
+      .hasPrisonId("BXI")
+      .hasStatus("SENT03")
+      .hasSource(ApiSourceSystem.DPS)
+      .hasComment("A comment")
+      .wasCreatedBy("AUSER")
+      .wasCreatedAt(createdAt)
+      .wasUpdatedBy("AUSER")
+      .wasUpdatedAt(updatedAt)
+  }
+
+  @Test
+  fun `should not get Imprisonment Status given it doesnt exist`() {
+    // Given
+    val id = aValidReference()
+
+    given(offenderImprisonmentStatusRepository.getReferenceById(any()))
+      .willThrow(EntityNotFoundException("Entity with id $id not found"))
+
+    // When
+    val actual = catchThrowableOfType(ImprisonmentStatusEntityNotFoundException::class.java, {
+      service.getImprisonmentStatus(id)
+    })
+
+    // Then
+    verify(offenderImprisonmentStatusRepository).getReferenceById(id)
+    assertThat(actual.id).isEqualTo(id)
   }
 }
