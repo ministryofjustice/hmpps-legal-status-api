@@ -1,16 +1,32 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.resource.sync
 
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType.APPLICATION_JSON
 import org.springframework.test.web.reactive.server.returnResult
 import uk.gov.justice.digital.hmpps.legalstatusapi.IntegrationTestBase
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ErrorResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.assertThat
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.withBody
+import java.time.LocalDateTime
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertThat as assertThatEntity
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem as ApiSourceSystem
 
 class SyncCreateImprisonmentStatusTest : IntegrationTestBase() {
+
+  @Autowired
+  private lateinit var offenderImprisonmentStatusRepository: OffenderImprisonmentStatusRepository
+
+  @BeforeEach
+  fun clearOffenderImprisonmentStatuses() {
+    offenderImprisonmentStatusRepository.deleteAll()
+  }
+
   @Test
   fun `should return unauthorized given no bearer token`() {
     // Given
@@ -78,9 +94,42 @@ class SyncCreateImprisonmentStatusTest : IntegrationTestBase() {
   }
 
   @Test
-  fun `should return created Imprisonment Status`() {
+  fun `should return conflict and save nothing given unknown Imprisonment Status value`() {
     // Given
-    val requestBody = aSyncCreateImprisonmentStatusRequest()
+    val requestBody = aSyncCreateImprisonmentStatusRequest(status = "NOT_A_STATUS")
+
+    // When
+    val response = webTestClient.post()
+      .uri(SYNC_CREATE_IMPRISONMENT_STATUS_URI_TEMPLATE)
+      .headers(setAuthorisation(roles = listOf("ROLE_LEGAL_STATUS__SYNC__RW")))
+      .withBody(requestBody)
+      .contentType(APPLICATION_JSON)
+      .exchange()
+      .expectStatus()
+      .isEqualTo(409)
+      .returnResult<ErrorResponse>()
+
+    // Then
+    val actual = response.responseBody.blockFirst()
+    assertThat(actual)
+      .hasStatus(409)
+      .hasUserMessage("Data integrity conflict")
+    org.assertj.core.api.Assertions.assertThat(offenderImprisonmentStatusRepository.count()).isZero()
+  }
+
+  @Test
+  fun `should save and return created Imprisonment Status`() {
+    // Given
+    val requestBody = aSyncCreateImprisonmentStatusRequest(
+      prisonNumber = "A1234BC",
+      prisonId = "BXI",
+      status = "SENT03",
+      comment = "A comment",
+      createdBy = "CREATOR",
+      createdAt = LocalDateTime.parse("2026-07-15T09:30:00.123456"),
+      updatedBy = "UPDATER",
+      updatedAt = LocalDateTime.parse("2026-07-16T10:45:00"),
+    )
 
     // When
     val response = webTestClient.post()
@@ -94,8 +143,29 @@ class SyncCreateImprisonmentStatusTest : IntegrationTestBase() {
       .returnResult<ImprisonmentStatusResponse>()
 
     // Then
-    val actual = response.responseBody.blockFirst()
+    val actual = response.responseBody.blockFirst()!!
     assertThat(actual)
       .isForPrisonNumber("A1234BC")
+      .hasPrisonId("BXI")
+      .hasStatus("SENT03")
+      .hasSource(ApiSourceSystem.LEGACY)
+      .hasComment("A comment")
+      .wasCreatedBy("CREATOR")
+      .wasCreatedAt(LocalDateTime.parse("2026-07-15T09:30:00.123456"))
+      .wasUpdatedBy("UPDATER")
+      .wasUpdatedAt(LocalDateTime.parse("2026-07-16T10:45:00"))
+
+    val saved = offenderImprisonmentStatusRepository.findById(actual.id).orElse(null)
+    assertThatEntity(saved)
+      .isForPrisonNumber("A1234BC")
+      .hasPrisonId("BXI")
+      .hasImprisonmentStatus("SENT03")
+      .hasSource(SourceSystem.LEGACY)
+      .hasComment("A comment")
+      .wasCreatedBy("CREATOR")
+      .wasCreatedAt(LocalDateTime.parse("2026-07-15T09:30:00.123456"))
+      .wasUpdatedBy("UPDATER")
+      .wasUpdatedAt(LocalDateTime.parse("2026-07-16T10:45:00"))
+    org.assertj.core.api.Assertions.assertThat(offenderImprisonmentStatusRepository.count()).isOne()
   }
 }
