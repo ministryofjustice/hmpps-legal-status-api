@@ -1,11 +1,11 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity
 
 import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
-import java.time.Instant
+import java.time.LocalDateTime
 
 fun anImprisonmentStatusCalculatedAtEntity(
   prisonNumber: String = randomValidPrisonNumber(),
-  calculatedAt: Instant = Instant.now(),
+  calculatedAt: LocalDateTime = LocalDateTime.now(),
 ): ImprisonmentStatusCalculatedAtEntity = ImprisonmentStatusCalculatedAtEntity(
   prisonNumber = prisonNumber,
   calculatedAt = calculatedAt,

@@ -1,15 +1,16 @@
 openapi: 3.1.1
 info:
   title: Legal Status API
-  version: '0.0.7'
+  version: '0.0.8'
   summary: Legal Status API
   description: | 
     REST API documentation for the HMPPS Legal Status service.
     
     Notes:
-    - Unless otherwise noted `date-time` properties in all request and response schemas are without a timezone, but are 
-    assumed to be UTC. Internally all `date-time` properties are processed and stored as UTC. Clients must ensure that
-    they process all `date-time` properties as UTC.
+    - Unless otherwise noted `date-time` properties in all request and response schemas are non-zoned `Europe/London` 
+      (UK local) values.  
+      Internally all `date-time` properties are processed and stored as `Europe/London`.  
+      Clients must ensure that they process all `date-time` properties as `Europe/London`.
 
   contact:
     name: Move & Improve team

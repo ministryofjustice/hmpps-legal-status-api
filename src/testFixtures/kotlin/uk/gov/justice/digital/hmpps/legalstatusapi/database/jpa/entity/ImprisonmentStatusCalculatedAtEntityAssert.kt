@@ -1,7 +1,7 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity
 
 import org.assertj.core.api.AbstractObjectAssert
-import java.time.Instant
+import java.time.LocalDateTime
 
 fun assertThat(actual: ImprisonmentStatusCalculatedAtEntity?) = ImprisonmentStatusCalculatedAtEntityAssert(actual)
 
@@ -20,7 +20,7 @@ class ImprisonmentStatusCalculatedAtEntityAssert(actual: ImprisonmentStatusCalcu
     return this
   }
 
-  fun wasCalculatedAt(expected: Instant): ImprisonmentStatusCalculatedAtEntityAssert {
+  fun wasCalculatedAt(expected: LocalDateTime): ImprisonmentStatusCalculatedAtEntityAssert {
     isNotNull
     with(actual!!) {
       if (calculatedAt != expected) {
@@ -30,7 +30,7 @@ class ImprisonmentStatusCalculatedAtEntityAssert(actual: ImprisonmentStatusCalcu
     return this
   }
 
-  fun wasCalculatedAfter(instant: Instant): ImprisonmentStatusCalculatedAtEntityAssert {
+  fun wasCalculatedAfter(instant: LocalDateTime): ImprisonmentStatusCalculatedAtEntityAssert {
     isNotNull
     with(actual!!) {
       if (!calculatedAt.isAfter(instant)) {
