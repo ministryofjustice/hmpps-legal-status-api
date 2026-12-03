@@ -60,8 +60,9 @@ echo "3) remand-and-sentencing-api  -  get charge data by PRN and fromDate"
 echo "4) remand-and-sentencing-api  -  get sentence details by sentence type ID"
 echo "5) person-location-api        -  get latest period of custody for a prisoner"
 echo "6) legal-status-api           -  calculate the Imprisonment Status for a prisoner"
+echo "7) prison-api                 -  get the LEGAL_STATUS agency switch (feature toggle)"
 echo
-read -r -p "Enter choice [1-6]: " choice
+read -r -p "Enter choice [1-7]: " choice
 case "$choice" in
   1)
     read -r -p "Enter the PRN of the prisoner whose data you want to retrieve: " PRISON_NUMBER
@@ -101,6 +102,11 @@ case "$choice" in
     API_URL="https://legal-status-api$API_HOST_SUFFIX.hmpps.service.justice.gov.uk/temp/legacy/imprisonment-status/$PRISON_NUMBER"
     API="MANAGE_OFFENCES_API"
     RESPONSE_TYPE="text/plan"
+    ;;
+  7)
+    API_URL="https://prison-api$API_HOST_SUFFIX.hmpps.service.justice.gov.uk/api/agency-switches/LEGAL_STATUS"
+    API="PRISON_API"
+    RESPONSE_TYPE="application/json"
     ;;
   *)
     echo "Invalid selection. Exiting." >&2
