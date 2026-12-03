@@ -28,6 +28,19 @@ Obtain API client credentials
 Assuming you have the intellij HTTP Client plugin installed, open one of the `.http` files from this folder, and click
 the green 'play' arrow for a given request.
 
+## Sync and Migration requests
+
+`HMPPS Legal Status API.http` contains requests for the `/sync/imprisonment-status` and `/sync/migration` endpoints in
+`dev`.
+
+- These endpoints need the role `ROLE_LEGAL_STATUS__SYNC__RW`. The requests use the auth profile
+  `Legal Status API - Sync`. Put the credentials of a dev client that has this role in the `legal-status-api-sync`
+  entry of your `http-client.private.env.json`.
+- Run `Sync - create` first. It saves the ID of the new Imprisonment Status in the global variable
+  `imprisonmentStatusId`. The get, update and delete requests use this ID.
+- `Sync - create` writes a real record to the database. Its comment marks it as test data.
+- Each request checks the response status code. The results show in the HTTP Client "Tests" tab.
+
 
 ## Further reading
 The intellij HTTP Client is well documented, but this was a particularly comprehensive but concise guide:  

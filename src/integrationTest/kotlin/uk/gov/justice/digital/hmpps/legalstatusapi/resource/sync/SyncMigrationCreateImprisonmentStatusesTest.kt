@@ -116,7 +116,7 @@ class SyncMigrationCreateImprisonmentStatusesTest : IntegrationTestBase() {
       .withBody(requestBody)
       .exchange()
       .expectStatus()
-      .isOk
+      .isCreated
       .returnResult<SyncMigrationBulkCreateImprisonmentStatusesResponse>()
 
     // Then
