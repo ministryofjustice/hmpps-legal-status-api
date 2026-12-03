@@ -12,4 +12,5 @@ interface OffenderImprisonmentStatusRepository : JpaRepository<OffenderImprisonm
   fun findLatestByPrisonNumber(prisonNumber: String): OffenderImprisonmentStatusEntity?
 
   fun getAllByPrisonId(prisonId: String): List<OffenderImprisonmentStatusEntity>
+  fun id(id: UUID): MutableList<OffenderImprisonmentStatusEntity>
 }

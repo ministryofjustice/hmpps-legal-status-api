@@ -23,6 +23,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import org.springframework.web.servlet.resource.NoResourceFoundException
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ErrorResponse
+import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.ImprisonmentStatusEntityNotFoundException
 
 private val log = KotlinLogging.logger {}
 
@@ -93,7 +94,12 @@ class ApiExceptionHandler {
       ),
     ).also { log.error("Endpoint called with the wrong method exception", e) }
 
-  @ExceptionHandler(NoResourceFoundException::class)
+  @ExceptionHandler(
+    value = [
+      NoResourceFoundException::class,
+      ImprisonmentStatusEntityNotFoundException::class,
+    ],
+  )
   fun handleNotFoundException(): ResponseEntity<ErrorResponse> = ResponseEntity
     .status(NOT_FOUND)
     .body(ErrorResponse(status = NOT_FOUND.value()))

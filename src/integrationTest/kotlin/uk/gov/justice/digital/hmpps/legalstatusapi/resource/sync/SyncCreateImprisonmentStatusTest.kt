@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.resource.sync
 
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -114,7 +115,7 @@ class SyncCreateImprisonmentStatusTest : IntegrationTestBase() {
     assertThat(actual)
       .hasStatus(409)
       .hasUserMessage("Data integrity conflict")
-    org.assertj.core.api.Assertions.assertThat(offenderImprisonmentStatusRepository.count()).isZero()
+    assertThat(offenderImprisonmentStatusRepository.count()).isZero()
   }
 
   @Test
@@ -166,6 +167,6 @@ class SyncCreateImprisonmentStatusTest : IntegrationTestBase() {
       .wasCreatedAt(LocalDateTime.parse("2026-07-15T09:30:00.123456"))
       .wasUpdatedBy("UPDATER")
       .wasUpdatedAt(LocalDateTime.parse("2026-07-16T10:45:00"))
-    org.assertj.core.api.Assertions.assertThat(offenderImprisonmentStatusRepository.count()).isOne()
+    assertThat(offenderImprisonmentStatusRepository.count()).isOne()
   }
 }
