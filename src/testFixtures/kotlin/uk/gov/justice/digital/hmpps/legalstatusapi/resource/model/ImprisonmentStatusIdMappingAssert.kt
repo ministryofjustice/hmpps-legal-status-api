@@ -36,4 +36,14 @@ class ImprisonmentStatusIdMappingAssert(actual: ImprisonmentStatusIdMapping?) : 
     }
     return this
   }
+
+  fun dpsIdIsNotOneOf(ids: Collection<UUID>): ImprisonmentStatusIdMappingAssert {
+    isNotNull
+    with(actual!!) {
+      if (ids.contains(dpsId)) {
+        failWithMessage("Expected dpsId to not be one of $ids, but was $dpsId")
+      }
+    }
+    return this
+  }
 }

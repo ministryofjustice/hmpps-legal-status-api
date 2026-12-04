@@ -8,7 +8,9 @@ import org.junit.jupiter.params.provider.EnumSource
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.anOffenderImprisonmentStatusEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertThat
+import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncCreateImprisonmentStatusRequest
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncMigrationImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.assertThat
 import java.time.LocalDateTime
 import java.util.UUID
@@ -165,6 +167,81 @@ class ImprisonmentStatusMappersTest {
 
       // Then
       assertThatObject(actual.name).isEqualTo(source.name)
+    }
+  }
+
+  @Nested
+  inner class SyncMigrationCreateImprisonmentStatusRequestToEntity {
+    @Test
+    fun `should map request to entity with source LEGACY and unchanged audit times`() {
+      // Given
+      val prisonNumber = randomValidPrisonNumber()
+      val request = aSyncMigrationImprisonmentStatusRequest(
+        prisonNumber = prisonNumber,
+        prisonId = "BXI",
+        status = "SENT03",
+        comment = "A comment",
+        createdBy = "CREATOR",
+        createdAt = LocalDateTime.parse("2026-07-15T09:30:00"),
+        updatedBy = "UPDATER",
+        updatedAt = LocalDateTime.parse("2026-07-16T10:45:00"),
+      )
+
+      // When
+      val actual = request.toEntity(prisonNumber)
+
+      // Then
+      assertThat(actual)
+        .isForPrisonNumber(prisonNumber)
+        .hasPrisonId("BXI")
+        .hasImprisonmentStatus("SENT03")
+        .hasSource(SourceSystem.LEGACY)
+        .hasComment("A comment")
+        .wasCreatedBy("CREATOR")
+        .wasCreatedAt(LocalDateTime.parse("2026-07-15T09:30:00"))
+        .wasUpdatedBy("UPDATER")
+        .wasUpdatedAt(LocalDateTime.parse("2026-07-16T10:45:00"))
+      assertThatObject(actual.id).isNull()
+    }
+
+    @Test
+    fun `should map request without comment`() {
+      // Given
+      val prisonNumber = randomValidPrisonNumber()
+      val request = aSyncMigrationImprisonmentStatusRequest(prisonNumber = prisonNumber, comment = null)
+
+      // When
+      val actual = request.toEntity(prisonNumber)
+
+      // Then
+      assertThat(actual).hasNoComment()
+    }
+
+    @Test
+    fun `should keep the request audit values after Spring Data auditing has set them`() {
+      // Given
+      val prisonNumber = randomValidPrisonNumber()
+
+      val entity = aSyncMigrationImprisonmentStatusRequest(
+        createdBy = "CREATOR",
+        createdAt = LocalDateTime.parse("2026-01-10T09:30:00"),
+        updatedBy = "UPDATER",
+        updatedAt = LocalDateTime.parse("2026-01-11T10:45:00"),
+      ).toEntity(prisonNumber)
+
+      // Simulate AuditingEntityListener, which runs before the entity's own @PrePersist callback
+      entity.createdAt = LocalDateTime.parse("2030-01-01T00:00:00")
+      entity.updatedAt = LocalDateTime.parse("2030-01-01T00:00:00")
+
+      // When
+      entity.applyHistoricAuditValues()
+
+      // Then
+      assertThat(entity)
+        .wasCreatedBy("CREATOR")
+        .wasCreatedAt(LocalDateTime.parse("2026-01-10T09:30:00"))
+        .wasUpdatedBy("UPDATER")
+        .wasUpdatedAt(LocalDateTime.parse("2026-01-11T10:45:00"))
     }
   }
 }

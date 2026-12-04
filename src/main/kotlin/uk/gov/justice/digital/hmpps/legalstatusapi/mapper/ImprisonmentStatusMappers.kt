@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.legalstatusapi.mapper
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.OffenderImprisonmentStatusEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncCreateImprisonmentStatusRequest
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem as EntitySourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem as ApiSourceSystem
 
@@ -13,6 +14,25 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem a
  * values, so Spring Data auditing does not replace them. The date-times are UK local time and are copied as they are.
  */
 fun SyncCreateImprisonmentStatusRequest.toEntity(): OffenderImprisonmentStatusEntity = OffenderImprisonmentStatusEntity(
+  prisonNumber = prisonNumber,
+  prisonId = prisonId,
+  imprisonmentStatus = status,
+  source = EntitySourceSystem.LEGACY,
+  comment = comment,
+).withHistoricAuditValues(
+  createdAt = createdAt,
+  createdBy = createdBy,
+  updatedAt = updatedAt,
+  updatedBy = updatedBy,
+)
+
+/**
+ * Maps a sync migration create request from NOMIS to a new entity.
+ *
+ * The source is always LEGACY, because the record comes from NOMIS. The audit values from the request are historic
+ * values, so Spring Data auditing does not replace them. The date-times are UK local time and are copied as they are.
+ */
+fun SyncMigrationCreateImprisonmentStatusRequest.toEntity(prisonNumber: String): OffenderImprisonmentStatusEntity = OffenderImprisonmentStatusEntity(
   prisonNumber = prisonNumber,
   prisonId = prisonId,
   imprisonmentStatus = status,

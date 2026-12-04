@@ -3,22 +3,28 @@ package uk.gov.justice.digital.hmpps.legalstatusapi.service.sync
 import mu.KotlinLogging
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toImprisonmentStatusResponse
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusIdMapping
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncCreateImprisonmentStatusRequest
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationBulkCreateImprisonmentStatusesResponse
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationCreateImprisonmentStatusesRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.ImprisonmentStatusEntityNotFoundException
+import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.SyncMigrationBulkCreateException
 import java.util.UUID
 
 private val log = KotlinLogging.logger {}
 
 /**
- * Writes Imprisonment Statuses that the NOMIS sync process sends to DPS.
+ * Service class to manage the creation and mutation of Imprisonment Statuses that the NOMIS sync process sends to DPS.
  */
 @Service
 class ImprisonmentStatusSyncService(
   private val offenderImprisonmentStatusRepository: OffenderImprisonmentStatusRepository,
+  private val transactionTemplate: TransactionTemplate,
 ) {
 
   /**
@@ -56,5 +62,40 @@ class ImprisonmentStatusSyncService(
     offenderImprisonmentStatusRepository.deleteById(id)
   } catch (_: Exception) {
     throw ImprisonmentStatusEntityNotFoundException(id)
+  }
+
+  /**
+   * Replaces all existing Imprisonment Statuses for the specified prisoner with the versions in the request object.
+   * This is the simplest way for the sync migration process to ensure that all records for a given prisoner are present
+   * without having to perform a complicated diff - simply delete all existing ones and recreate them.
+   *
+   * The entire process if performed in a single transaction, allowing everything to be rolled back if any part of the
+   * process fails.
+   *
+   * @throws SyncMigrationBulkCreateException if the process fails
+   */
+  fun replaceAllImprisonmentStatusesForPrisoner(
+    prisonNumber: String,
+    request: SyncMigrationCreateImprisonmentStatusesRequest,
+  ): SyncMigrationBulkCreateImprisonmentStatusesResponse = try {
+    transactionTemplate.execute {
+      val numberOfDeletedRecords = offenderImprisonmentStatusRepository.deleteAllByPrisonNumber(prisonNumber)
+
+      val imprisonmentStatusIdMappings = request.imprisonmentStatuses.map { imprisonmentStatusCreateRequest ->
+        ImprisonmentStatusIdMapping(
+          nomisBookingId = imprisonmentStatusCreateRequest.nomisBookingId,
+          nomisSequenceNumber = imprisonmentStatusCreateRequest.nomisSequenceNumber,
+          dpsId = offenderImprisonmentStatusRepository.save(imprisonmentStatusCreateRequest.toEntity(prisonNumber)).id!!,
+        )
+      }
+
+      log.debug { "Deleted [$numberOfDeletedRecords] Imprisonment Status records for prisoner [$prisonNumber]" }
+      log.debug { "Created [${imprisonmentStatusIdMappings.size}] Imprisonment Status records for prisoner [$prisonNumber]" }
+
+      SyncMigrationBulkCreateImprisonmentStatusesResponse(imprisonmentStatusIdMappings)
+    }
+  } catch (e: Exception) {
+    log.error { "Error replacing Imprisonment Status records as part of sync migration for [$prisonNumber" }
+    throw SyncMigrationBulkCreateException(e)
   }
 }
