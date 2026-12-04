@@ -24,6 +24,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ErrorResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.ImprisonmentStatusEntityNotFoundException
+import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.SyncMigrationBulkCreateException
 
 private val log = KotlinLogging.logger {}
 
@@ -95,10 +96,8 @@ class ApiExceptionHandler {
     ).also { log.error("Endpoint called with the wrong method exception", e) }
 
   @ExceptionHandler(
-    value = [
-      NoResourceFoundException::class,
-      ImprisonmentStatusEntityNotFoundException::class,
-    ],
+    NoResourceFoundException::class,
+    ImprisonmentStatusEntityNotFoundException::class,
   )
   fun handleNotFoundException(): ResponseEntity<ErrorResponse> = ResponseEntity
     .status(NOT_FOUND)
@@ -115,7 +114,10 @@ class ApiExceptionHandler {
       ),
     ).also { log.error(e.message, e) }
 
-  @ExceptionHandler(Exception::class)
+  @ExceptionHandler(
+    SyncMigrationBulkCreateException::class,
+    Exception::class,
+  )
   fun handleException(e: Exception): ResponseEntity<ErrorResponse> = ResponseEntity
     .status(INTERNAL_SERVER_ERROR)
     .body(
