@@ -14,6 +14,7 @@ import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.given
 import org.mockito.kotlin.verify
 import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.dao.OptimisticLockingFailureException
 import uk.gov.justice.digital.hmpps.legalstatusapi.aValidReference
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.OffenderImprisonmentStatusEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem
@@ -153,6 +154,36 @@ class ImprisonmentStatusSyncServiceTest {
 
     // Then
     verify(offenderImprisonmentStatusRepository).getReferenceById(id)
+    assertThat(actual.id).isEqualTo(id)
+  }
+
+  @Test
+  fun `should delete Imprisonment Status by its ID`() {
+    // Given
+    val id = aValidReference()
+
+    // When
+    service.deleteImprisonmentStatus(id)
+
+    // Then
+    verify(offenderImprisonmentStatusRepository).deleteById(id)
+  }
+
+  @Test
+  fun `should not delete Imprisonment Status given it doesnt exist`() {
+    // Given
+    val id = aValidReference()
+
+    given(offenderImprisonmentStatusRepository.deleteById(any()))
+      .willThrow(OptimisticLockingFailureException("Entity with id $id not found"))
+
+    // When
+    val actual = catchThrowableOfType(ImprisonmentStatusEntityNotFoundException::class.java, {
+      service.deleteImprisonmentStatus(id)
+    })
+
+    // Then
+    verify(offenderImprisonmentStatusRepository).deleteById(id)
     assertThat(actual.id).isEqualTo(id)
   }
 }
