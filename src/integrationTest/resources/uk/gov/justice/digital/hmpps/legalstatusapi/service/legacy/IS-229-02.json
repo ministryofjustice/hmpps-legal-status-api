@@ -1,0 +1,287 @@
+{
+  "jiraReference": "IS-229",
+  "receptionDate": "2026-12-02",
+  "previousPeriodConcludedAt": null,
+  "currentPeriodConcludedAt": null,
+  "expectedStatus": "SENT03",
+  "rasData": {
+    "personCharges": {
+      "charges": [
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "1002",
+            "outcomeName": "Imprisonment",
+            "outcomeType": "SENTENCING",
+            "outcomeUuid": "f17328cf-ceaa-43c2-930a-26cf74480e18",
+            "displayOrder": 10,
+            "dispositionCode": "FINAL"
+          },
+          "sentence": {
+            "status": "MANY_CHARGES_DATA_FIX",
+            "hasRecall": false,
+            "fineAmount": null,
+            "legacyData": {
+              "active": true,
+              "bookingId": 3145368,
+              "postedDate": "2026-12-04T13:58:51.469778",
+              "sentenceCalcType": null,
+              "sentenceCategory": null,
+              "sentenceTypeDesc": null,
+              "nomisLineReference": "1"
+            },
+            "chargeNumber": null,
+            "sentenceType": {
+              "hintText": null,
+              "description": "SDS (Standard Determinate Sentence)",
+              "displayOrder": 10,
+              "classification": "STANDARD",
+              "sentenceTypeUuid": "02fe3513-40a6-47e9-a72d-9dafdd936a0e"
+            },
+            "sentenceUuid": "67236d78-f379-4f1b-968b-ed83e978d652",
+            "periodLengths": [
+              {
+                "days": null,
+                "weeks": null,
+                "years": null,
+                "months": 12,
+                "legacyData": {
+                  "lifeSentence": false,
+                  "sentenceTermCode": "IMP",
+                  "sentenceTermDescription": "Imprisonment"
+                },
+                "periodOrder": "years,months,weeks,days",
+                "periodLengthType": "SENTENCE_LENGTH",
+                "periodLengthUuid": "d67fb637-f188-4d3f-aff5-ed3520a835c4"
+              }
+            ],
+            "convictionDate": null,
+            "latestRecallType": null,
+            "sentenceServeType": "CONCURRENT",
+            "consecutiveToSentenceUuid": null
+          },
+          "chargeUuid": "b8a4b3a4-f2ad-4358-a94a-df5fd05960a1",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Fraud by false representation - Fraud Act 2006",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "FA06001",
+          "appearanceDate": "2026-07-21",
+          "offenceEndDate": null,
+          "offenceStartDate": "2023-11-03",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-12-04T13:58:22.01109Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "1002",
+            "outcomeName": "Imprisonment",
+            "outcomeType": "SENTENCING",
+            "outcomeUuid": "f17328cf-ceaa-43c2-930a-26cf74480e18",
+            "displayOrder": 10,
+            "dispositionCode": "FINAL"
+          },
+          "sentence": {
+            "status": "MANY_CHARGES_DATA_FIX",
+            "hasRecall": false,
+            "fineAmount": null,
+            "legacyData": {
+              "active": true,
+              "bookingId": 3145368,
+              "postedDate": "2026-12-04T13:58:51.469778",
+              "sentenceCalcType": null,
+              "sentenceCategory": null,
+              "sentenceTypeDesc": null,
+              "nomisLineReference": "1"
+            },
+            "chargeNumber": null,
+            "sentenceType": {
+              "hintText": null,
+              "description": "SDS (Standard Determinate Sentence)",
+              "displayOrder": 10,
+              "classification": "STANDARD",
+              "sentenceTypeUuid": "02fe3513-40a6-47e9-a72d-9dafdd936a0e"
+            },
+            "sentenceUuid": "67236d78-f379-4f1b-968b-ed83e978d652",
+            "periodLengths": [
+              {
+                "days": null,
+                "weeks": null,
+                "years": null,
+                "months": 12,
+                "legacyData": {
+                  "lifeSentence": false,
+                  "sentenceTermCode": "IMP",
+                  "sentenceTermDescription": "Imprisonment"
+                },
+                "periodOrder": "years,months,weeks,days",
+                "periodLengthType": "SENTENCE_LENGTH",
+                "periodLengthUuid": "d67fb637-f188-4d3f-aff5-ed3520a835c4"
+              }
+            ],
+            "convictionDate": null,
+            "latestRecallType": null,
+            "sentenceServeType": "CONCURRENT",
+            "consecutiveToSentenceUuid": null
+          },
+          "chargeUuid": "7dec80c3-6a17-4758-8bdb-0c25aeb4d9f7",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Fraud by false representation - Fraud Act 2006",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "FA06001",
+          "appearanceDate": "2026-07-21",
+          "offenceEndDate": null,
+          "offenceStartDate": "2023-08-02",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-12-04T13:58:22.01109Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "7dec80c3-6a17-4758-8bdb-0c25aeb4d9f7",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Fraud by false representation - Fraud Act 2006",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "FA06001",
+          "appearanceDate": "2026-06-19",
+          "offenceEndDate": null,
+          "offenceStartDate": "2023-08-02",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-12-04T13:52:04.091226Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "b8a4b3a4-f2ad-4358-a94a-df5fd05960a1",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Fraud by false representation - Fraud Act 2006",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "FA06001",
+          "appearanceDate": "2026-06-19",
+          "offenceEndDate": null,
+          "offenceStartDate": "2023-11-03",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-12-04T13:52:04.091226Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "b8a4b3a4-f2ad-4358-a94a-df5fd05960a1",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Fraud by false representation - Fraud Act 2006",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "FA06001",
+          "appearanceDate": "2026-05-01",
+          "offenceEndDate": null,
+          "offenceStartDate": "2023-11-03",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-12-04T13:44:53.912604Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "7dec80c3-6a17-4758-8bdb-0c25aeb4d9f7",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Fraud by false representation - Fraud Act 2006",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "FA06001",
+          "appearanceDate": "2026-05-01",
+          "offenceEndDate": null,
+          "offenceStartDate": "2023-08-02",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-12-04T13:44:53.912604Z",
+          "findingOfDomesticAbuse": null
+        }
+      ]
+    },
+    "sentenceTypeDetails": {
+      "02fe3513-40a6-47e9-a72d-9dafdd936a0e": {
+        "status": "ACTIVE",
+        "hintText": null,
+        "description": "SDS (Standard Determinate Sentence)",
+        "displayOrder": 10,
+        "isRecallable": true,
+        "nomisCjaCode": "2020",
+        "classification": "STANDARD",
+        "maxAgeExclusive": null,
+        "minAgeInclusive": 21,
+        "maxDateExclusive": null,
+        "minDateInclusive": "2020-12-01",
+        "sentenceTypeUuid": "02fe3513-40a6-47e9-a72d-9dafdd936a0e",
+        "nomisSentenceCalcType": "ADIMP",
+        "maxOffenceDateExclusive": null,
+        "minOffenceDateInclusive": null
+      }
+    }
+  },
+  "offenceSeverities": {
+    "FA06001": 53
+  }
+}

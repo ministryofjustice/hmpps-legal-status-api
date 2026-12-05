@@ -1,0 +1,247 @@
+{
+  "jiraReference": "IS-229",
+  "receptionDate": "2026-12-02",
+  "previousPeriodConcludedAt": null,
+  "currentPeriodConcludedAt": null,
+  "expectedStatus": "ADIMP_ORA20",
+  "rasData": {
+    "personCharges": {
+      "charges": [
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "1507",
+            "outcomeName": "Suspended sentence implemented",
+            "outcomeType": "SENTENCING",
+            "outcomeUuid": "8a5c4f7d-8e9c-4c1b-9f8e-2f4a3a6d0b21",
+            "displayOrder": 30,
+            "dispositionCode": "FINAL"
+          },
+          "sentence": {
+            "status": "MANY_CHARGES_DATA_FIX",
+            "hasRecall": false,
+            "fineAmount": null,
+            "legacyData": {
+              "active": true,
+              "bookingId": 3145398,
+              "postedDate": "2026-12-04T10:26:38.665696",
+              "sentenceCalcType": null,
+              "sentenceCategory": null,
+              "sentenceTypeDesc": null,
+              "nomisLineReference": "1"
+            },
+            "chargeNumber": null,
+            "sentenceType": {
+              "hintText": null,
+              "description": "ORA SDS (Offender rehabilitation act standard determinate sentence)",
+              "displayOrder": 40,
+              "classification": "STANDARD",
+              "sentenceTypeUuid": "e138374d-810f-4718-a81a-1c9d4745031e"
+            },
+            "sentenceUuid": "3c78458c-71b6-4842-82cb-7bfa464ad5fb",
+            "periodLengths": [
+              {
+                "days": null,
+                "weeks": null,
+                "years": null,
+                "months": 18,
+                "legacyData": {
+                  "lifeSentence": false,
+                  "sentenceTermCode": "IMP",
+                  "sentenceTermDescription": "Imprisonment"
+                },
+                "periodOrder": "years,months,weeks,days",
+                "periodLengthType": "SENTENCE_LENGTH",
+                "periodLengthUuid": "46a9804a-d782-4e0a-a77d-b5aef42bc929"
+              }
+            ],
+            "convictionDate": null,
+            "latestRecallType": null,
+            "sentenceServeType": "CONCURRENT",
+            "consecutiveToSentenceUuid": null
+          },
+          "chargeUuid": "31fbb79e-d69d-46a3-a5f0-9a51d223df54",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Produce crack cocaine",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "MD71094",
+          "appearanceDate": "2026-12-02",
+          "offenceEndDate": null,
+          "offenceStartDate": "2025-10-21",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-12-04T09:18:44.822363Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "1507",
+            "outcomeName": "Suspended sentence implemented",
+            "outcomeType": "SENTENCING",
+            "outcomeUuid": "8a5c4f7d-8e9c-4c1b-9f8e-2f4a3a6d0b21",
+            "displayOrder": 30,
+            "dispositionCode": "FINAL"
+          },
+          "sentence": {
+            "status": "MANY_CHARGES_DATA_FIX",
+            "hasRecall": false,
+            "fineAmount": null,
+            "legacyData": {
+              "active": true,
+              "bookingId": 3145398,
+              "postedDate": "2026-12-04T10:26:38.665696",
+              "sentenceCalcType": null,
+              "sentenceCategory": null,
+              "sentenceTypeDesc": null,
+              "nomisLineReference": "1"
+            },
+            "chargeNumber": null,
+            "sentenceType": {
+              "hintText": null,
+              "description": "ORA SDS (Offender rehabilitation act standard determinate sentence)",
+              "displayOrder": 40,
+              "classification": "STANDARD",
+              "sentenceTypeUuid": "e138374d-810f-4718-a81a-1c9d4745031e"
+            },
+            "sentenceUuid": "3c78458c-71b6-4842-82cb-7bfa464ad5fb",
+            "periodLengths": [
+              {
+                "days": null,
+                "weeks": null,
+                "years": null,
+                "months": 18,
+                "legacyData": {
+                  "lifeSentence": false,
+                  "sentenceTermCode": "IMP",
+                  "sentenceTermDescription": "Imprisonment"
+                },
+                "periodOrder": "years,months,weeks,days",
+                "periodLengthType": "SENTENCE_LENGTH",
+                "periodLengthUuid": "46a9804a-d782-4e0a-a77d-b5aef42bc929"
+              }
+            ],
+            "convictionDate": null,
+            "latestRecallType": null,
+            "sentenceServeType": "CONCURRENT",
+            "consecutiveToSentenceUuid": null
+          },
+          "chargeUuid": "11159658-4605-4c84-aacf-569ed14fa2c2",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Possess with intent to supply a controlled drug of Class A - Crack Cocaine",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "MD71234",
+          "appearanceDate": "2026-12-02",
+          "offenceEndDate": null,
+          "offenceStartDate": "2025-10-21",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-12-04T09:18:44.822363Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "1507",
+            "outcomeName": "Suspended sentence implemented",
+            "outcomeType": "SENTENCING",
+            "outcomeUuid": "8a5c4f7d-8e9c-4c1b-9f8e-2f4a3a6d0b21",
+            "displayOrder": 30,
+            "dispositionCode": "FINAL"
+          },
+          "sentence": {
+            "status": "MANY_CHARGES_DATA_FIX",
+            "hasRecall": false,
+            "fineAmount": null,
+            "legacyData": {
+              "active": true,
+              "bookingId": 3145398,
+              "postedDate": "2026-12-04T10:26:38.665696",
+              "sentenceCalcType": null,
+              "sentenceCategory": null,
+              "sentenceTypeDesc": null,
+              "nomisLineReference": "1"
+            },
+            "chargeNumber": null,
+            "sentenceType": {
+              "hintText": null,
+              "description": "ORA SDS (Offender rehabilitation act standard determinate sentence)",
+              "displayOrder": 40,
+              "classification": "STANDARD",
+              "sentenceTypeUuid": "e138374d-810f-4718-a81a-1c9d4745031e"
+            },
+            "sentenceUuid": "3c78458c-71b6-4842-82cb-7bfa464ad5fb",
+            "periodLengths": [
+              {
+                "days": null,
+                "weeks": null,
+                "years": null,
+                "months": 18,
+                "legacyData": {
+                  "lifeSentence": false,
+                  "sentenceTermCode": "IMP",
+                  "sentenceTermDescription": "Imprisonment"
+                },
+                "periodOrder": "years,months,weeks,days",
+                "periodLengthType": "SENTENCE_LENGTH",
+                "periodLengthUuid": "46a9804a-d782-4e0a-a77d-b5aef42bc929"
+              }
+            ],
+            "convictionDate": null,
+            "latestRecallType": null,
+            "sentenceServeType": "CONCURRENT",
+            "consecutiveToSentenceUuid": null
+          },
+          "chargeUuid": "39434fec-c50c-476d-9505-2947b3e1226a",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Possess with intent to supply a controlled drug of Class A - Heroin",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "MD71231",
+          "appearanceDate": "2026-12-02",
+          "offenceEndDate": null,
+          "offenceStartDate": "2025-10-21",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-12-04T09:18:44.822363Z",
+          "findingOfDomesticAbuse": null
+        }
+      ]
+    },
+    "sentenceTypeDetails": {
+      "e138374d-810f-4718-a81a-1c9d4745031e": {
+        "status": "ACTIVE",
+        "hintText": null,
+        "description": "ORA SDS (Offender rehabilitation act standard determinate sentence)",
+        "displayOrder": 40,
+        "isRecallable": true,
+        "nomisCjaCode": "2020",
+        "classification": "STANDARD",
+        "maxAgeExclusive": null,
+        "minAgeInclusive": 21,
+        "maxDateExclusive": null,
+        "minDateInclusive": "2020-12-01",
+        "sentenceTypeUuid": "e138374d-810f-4718-a81a-1c9d4745031e",
+        "nomisSentenceCalcType": "ADIMP_ORA",
+        "maxOffenceDateExclusive": null,
+        "minOffenceDateInclusive": "2015-02-01"
+      }
+    }
+  },
+  "offenceSeverities": {
+    "MD71094": 92,
+    "MD71231": 92,
+    "MD71234": 92
+  }
+}

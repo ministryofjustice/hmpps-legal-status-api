@@ -20,7 +20,9 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy.Sentence.RasSe
 import uk.gov.justice.digital.hmpps.personlocation.resource.model.PeriodOfCustody
 import uk.gov.justice.digital.hmpps.prisonersearch.resource.model.Prisoner
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonCharge
+import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonSentence
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonSentence.Status.ACTIVE
+import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonSentence.Status.MANY_CHARGES_DATA_FIX
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.SentenceTypeDetails
 import java.time.Clock
 import java.time.Duration
@@ -316,8 +318,8 @@ class LegacyDataService(
    * Either way, the sentence length is derived from the sentence's period lengths (see [SentenceLength]).
    */
   private fun PersonCharge.sentence(sentenceTypeDetailsByUuid: MutableMap<UUID, SentenceTypeDetails>): Sentence? {
-    val personSentence = if (sentence?.status == ACTIVE) {
-      sentence
+    val personSentence = if (sentence.isConsideredActive()) {
+      sentence!!
     } else {
       return null.also { log.debug { "Ignoring null or non-active sentence" } }
     }
@@ -375,4 +377,16 @@ class LegacyDataService(
   }
 
   private fun ImprisonmentStatusCalculatedAtEntity.isWithin(threshold: Duration): Boolean = Duration.between(this.calculatedAt, LocalDateTime.now(clock)).abs().toMillis() <= threshold.toMillis()
+
+  /**
+   * Returns true is this [PersonSentence] is not null and either
+   *   - its status is `ACTIVE`
+   *   - or its status is `MANY_CHARGES_DATA_FIX` and its legacy data status is `true`
+   *
+   * `MANY_CHARGES_DATA_FIX` is RaS terminology for sentences that have more than 1 charge associated to them. This is a
+   * NOMIS allowed 'feature'. It is not permitted by policy which states 1 charge to 1 sentence. RaS adheres to policy
+   * but uses the status `MANY_CHARGES_DATA_FIX` in cases where the NOMIS data does not adhere to policy in this regard.
+   */
+  private fun PersonSentence?.isConsideredActive(): Boolean = this != null &&
+    (status == ACTIVE || (status == MANY_CHARGES_DATA_FIX && legacyData?.active == true))
 }
