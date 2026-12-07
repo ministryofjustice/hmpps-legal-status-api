@@ -4,10 +4,13 @@ import mu.KotlinLogging
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import org.springframework.web.reactive.function.client.WebClient
+import org.springframework.web.reactive.function.client.WebClientRequestException
 import org.springframework.web.reactive.function.client.bodyToMono
+import reactor.util.retry.Retry
 import tools.jackson.databind.json.JsonMapper
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonCharges
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.SentenceTypeDetails
+import java.time.Duration
 import java.time.LocalDate
 import java.util.UUID
 
@@ -34,6 +37,18 @@ class RemandAndSentencingApiClient(
       }
       .retrieve()
       .bodyToMono<String>()
+      .retryWhen(
+        Retry.backoff(3, Duration.ofMillis(500))
+          .filter { ex -> ex is WebClientRequestException }
+          .doBeforeRetry { retrySignal ->
+            log.warn(
+              "Retrying request for prisoner charges: {} due to {} (attempt #{})",
+              prisonNumber,
+              retrySignal.failure().javaClass.simpleName,
+              retrySignal.totalRetries() + 1,
+            )
+          },
+      )
       .block()!!
     PrisonerCharges(
       charges = jsonMapper.readValue(rawJson, PersonCharges::class.java).charges,
@@ -48,6 +63,18 @@ class RemandAndSentencingApiClient(
       .uri("/sentence-type/{sentenceTypeId}/details", sentenceTypeId)
       .retrieve()
       .bodyToMono<SentenceTypeDetails>()
+      .retryWhen(
+        Retry.backoff(3, Duration.ofMillis(500))
+          .filter { ex -> ex is WebClientRequestException }
+          .doBeforeRetry { retrySignal ->
+            log.warn(
+              "Retrying request for sentence type details: {} due to {} (attempt #{})",
+              sentenceTypeId,
+              retrySignal.failure().javaClass.simpleName,
+              retrySignal.totalRetries() + 1,
+            )
+          },
+      )
       .block()!!
   } catch (e: Exception) {
     throw RemandAndSentencingApiException(
