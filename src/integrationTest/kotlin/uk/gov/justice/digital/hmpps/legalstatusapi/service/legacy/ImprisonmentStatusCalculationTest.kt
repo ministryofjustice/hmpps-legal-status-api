@@ -65,6 +65,11 @@ class ImprisonmentStatusCalculationTest : IntegrationTestBase() {
 */
       "IS-225-03", // returns NOT_CALCULATED because there are no RaS charges but the period of custody is still active (not concluded/released)
       "IS-225-04", // returns NOT_CALCULATED because there are no RaS charges but the period of custody is still active (not concluded/released)
+
+      "IS-229-01",
+      "IS-229-02",
+      "IS-229-03",
+      "IS-229-04",
     ],
   )
   fun `should calculate Imprisonment Status`(jiraReference: String) {

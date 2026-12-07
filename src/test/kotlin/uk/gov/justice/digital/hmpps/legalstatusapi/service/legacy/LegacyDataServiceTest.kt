@@ -40,16 +40,21 @@ import uk.gov.justice.digital.hmpps.personlocation.resource.model.aValidPeriodOf
 import uk.gov.justice.digital.hmpps.personlocation.resource.model.aValidPreviousPeriod
 import uk.gov.justice.digital.hmpps.prisonersearch.resource.model.aValidPrisoner
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.ChargeLegacyData
-import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.ChargeOutcome
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonCharge
-import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonPeriodLength
-import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonSentence
+import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonSentence.Status.ACTIVE
+import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonSentence.Status.DELETED
+import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonSentence.Status.DUPLICATE
+import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonSentence.Status.INACTIVE
+import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.PersonSentence.Status.MANY_CHARGES_DATA_FIX
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.SentenceLegacyData
-import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.SentenceType
-import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.SentenceTypeDetails
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.SentenceTypeDetails.Classification.STANDARD
+import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.aValidChargeOutcome
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.aValidPersonCharge
 import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.aValidPersonPeriodLength
+import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.aValidPersonSentence
+import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.aValidSentenceLegacyData
+import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.aValidSentenceType
+import uk.gov.justice.digital.hmpps.remandandsentencing.resource.model.aValidSentenceTypeDetails
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -113,6 +118,7 @@ class LegacyDataServiceTest {
       prisonerSearchApiClient,
       personLocationApiClient,
       imprisonmentStatusCalculatedAtRepository,
+      imprisonmentStatusCalculator,
     )
     given(personLocationApiClient.getLatestPeriodOfCustody(any())).willReturn(aValidPeriodOfCustody(previousPeriod = null))
   }
@@ -129,12 +135,12 @@ class LegacyDataServiceTest {
     val sentenceTypeUuid = UUID.randomUUID()
     given(remandAndSentencingApiClient.getPrisonerCharges(any(), anyOrNull(), anyOrNull())).willReturn(
       aRasPrisonerCharges(
-        aRasCharge(offenceCode = "TH68010", outcome = aRasChargeOutcome(nomisCode = "1002"), sentence = aRasSentence(sentenceType = aRasSentenceType(sentenceTypeUuid))),
-        aRasCharge(offenceCode = "CJ88116", legacyData = ChargeLegacyData(nomisOutcomeCode = "4565"), sentence = aRasSentence(legacyData = SentenceLegacyData(postedDate = "2026-01-01", sentenceCalcType = "ADIMP_ORA", sentenceCategory = "2020"))),
-        aRasCharge(offenceCode = "SX56025-029N"),
+        aValidPersonCharge(offenceCode = "TH68010", outcome = aValidChargeOutcome(nomisCode = "1002"), sentence = aValidPersonSentence(sentenceType = aValidSentenceType(sentenceTypeUuid))),
+        aValidPersonCharge(offenceCode = "CJ88116", legacyData = ChargeLegacyData(nomisOutcomeCode = "4565"), sentence = aValidPersonSentence(legacyData = SentenceLegacyData(postedDate = "2026-01-01", sentenceCalcType = "ADIMP_ORA", sentenceCategory = "2020"), sentenceType = null), outcome = null),
+        aValidPersonCharge(offenceCode = "SX56025-029N", sentence = null, outcome = null, legacyData = null),
       ),
     )
-    given(sentenceTypeDetailsProvider.getSentenceTypeDetails(any())).willReturn(aRasSentenceTypeDetails(sentenceTypeUuid, nomisCjaCode = "2003", nomisSentenceCalcType = "ADIMP"))
+    given(sentenceTypeDetailsProvider.getSentenceTypeDetails(any())).willReturn(aValidSentenceTypeDetails(sentenceTypeUuid, nomisCjaCode = "2003", nomisSentenceCalcType = "ADIMP"))
     given(imprisonmentStatusCalculator.calculate(any())).willReturn(ImprisonmentStatusCalculation(ImprisonmentStatus.SENT03, "TH68010", CalculatedFrom.SENTENCE))
 
     // When
@@ -171,7 +177,7 @@ class LegacyDataServiceTest {
       aValidPeriodOfCustody(previousPeriod = aValidPreviousPeriod(concludedAt = LocalDateTime.parse("2025-01-20T09:00:00"))),
     )
     given(remandAndSentencingApiClient.getPrisonerCharges(any(), anyOrNull(), anyOrNull())).willReturn(
-      aRasPrisonerCharges(aRasCharge(offenceCode = "TH68010", outcome = aRasChargeOutcome(nomisCode = "1002"))),
+      aRasPrisonerCharges(aValidPersonCharge(offenceCode = "TH68010", outcome = aValidChargeOutcome(nomisCode = "1002"), sentence = null)),
     )
     val calculation = ImprisonmentStatusCalculation(ImprisonmentStatus.UNKNOWN, "TH68010", CalculatedFrom.CHARGE_OUTCOME)
     given(imprisonmentStatusCalculator.calculate(any())).willReturn(calculation)
@@ -199,18 +205,18 @@ class LegacyDataServiceTest {
     val sentenceTypeUuid = UUID.randomUUID()
     given(remandAndSentencingApiClient.getPrisonerCharges(any(), anyOrNull(), anyOrNull())).willReturn(
       aRasPrisonerCharges(
-        aRasCharge(offenceCode = "TH68010", sentence = aRasSentence(sentenceType = aRasSentenceType(sentenceTypeUuid), periodLengths = listOf(aValidPersonPeriodLength(years = 2)))),
+        aValidPersonCharge(offenceCode = "TH68010", sentence = aValidPersonSentence(sentenceType = aValidSentenceType(sentenceTypeUuid), periodLengths = listOf(aValidPersonPeriodLength(years = 2)))),
         aValidPersonCharge(
           offenceCode = "CJ88116",
-          sentence = aRasSentence(
+          sentence = aValidPersonSentence(
             legacyData = SentenceLegacyData(postedDate = "2026-01-01", sentenceCalcType = "ADIMP_ORA", sentenceCategory = "2020"),
             periodLengths = listOf(aValidPersonPeriodLength(weeks = 3), aValidPersonPeriodLength(days = 4)),
           ),
         ),
-        aRasCharge(offenceCode = "SX56025-029N", sentence = aRasSentence(legacyData = SentenceLegacyData(postedDate = "2026-01-01", sentenceCalcType = "ADIMP", sentenceCategory = "2003"))),
+        aValidPersonCharge(offenceCode = "SX56025-029N", sentence = aValidPersonSentence(legacyData = SentenceLegacyData(postedDate = "2026-01-01", sentenceCalcType = "ADIMP", sentenceCategory = "2003"))),
       ),
     )
-    given(sentenceTypeDetailsProvider.getSentenceTypeDetails(any())).willReturn(aRasSentenceTypeDetails(sentenceTypeUuid, nomisCjaCode = "2003", nomisSentenceCalcType = "ADIMP"))
+    given(sentenceTypeDetailsProvider.getSentenceTypeDetails(any())).willReturn(aValidSentenceTypeDetails(sentenceTypeUuid, nomisCjaCode = "2003", nomisSentenceCalcType = "ADIMP"))
     given(imprisonmentStatusCalculator.calculate(any())).willReturn(ImprisonmentStatusCalculation(ImprisonmentStatus.SENT03, "TH68010", CalculatedFrom.SENTENCE))
 
     // When
@@ -231,19 +237,19 @@ class LegacyDataServiceTest {
     given(prisonerSearchApiClient.getPrisoner(any())).willReturn(aValidPrisoner(prisonNumber = prisonNumber))
 
     val sentenceTypeUuid = UUID.randomUUID()
-    val sentenceType = aRasSentenceType(sentenceTypeUuid)
+    val sentenceType = aValidSentenceType(sentenceTypeUuid)
     // Includes a field that our RaS models do not have, which must not be lost
     val rawJson = """{"charges": [], "someNewRasField": 1}"""
     given(remandAndSentencingApiClient.getPrisonerCharges(any(), anyOrNull(), anyOrNull())).willReturn(
       PrisonerCharges(
         charges = listOf(
-          aRasCharge(offenceCode = "TH68010", sentence = aRasSentence(sentenceType = sentenceType)),
-          aRasCharge(offenceCode = "CJ88116", sentence = aRasSentence(sentenceType = sentenceType)),
+          aValidPersonCharge(offenceCode = "TH68010", sentence = aValidPersonSentence(sentenceType = sentenceType)),
+          aValidPersonCharge(offenceCode = "CJ88116", sentence = aValidPersonSentence(sentenceType = sentenceType)),
         ),
         rawJson = rawJson,
       ),
     )
-    given(sentenceTypeDetailsProvider.getSentenceTypeDetails(any())).willReturn(aRasSentenceTypeDetails(sentenceTypeUuid, nomisCjaCode = "2003", nomisSentenceCalcType = "ADIMP"))
+    given(sentenceTypeDetailsProvider.getSentenceTypeDetails(any())).willReturn(aValidSentenceTypeDetails(sentenceTypeUuid, nomisCjaCode = "2003", nomisSentenceCalcType = "ADIMP"))
     given(imprisonmentStatusCalculator.calculate(any())).willReturn(ImprisonmentStatusCalculation(ImprisonmentStatus.SENT03, "TH68010", CalculatedFrom.SENTENCE))
 
     // When
@@ -295,6 +301,167 @@ class LegacyDataServiceTest {
     verify(remandAndSentencingApiClient).getPrisonerCharges(prisonNumber, null, LocalDate.now(clock))
     assertThat(actual.previousPeriodConcludedAt).isNull()
     assertThat(actual.chargesWindowStart).isNull()
+  }
+
+  @Test
+  fun `should call the ImprisonmentStatusCalculator including active sentences`() {
+    // Given
+    val prisonNumber = randomValidPrisonNumber()
+
+    given(imprisonmentStatusCalculatedAtRepository.findById(prisonNumber)).willReturn(Optional.empty())
+    given(prisonerSearchApiClient.getPrisoner(any()))
+      .willReturn(aValidPrisoner(prisonNumber = prisonNumber))
+    given(personLocationApiClient.getLatestPeriodOfCustody(any()))
+      .willReturn(aValidPeriodOfCustody(previousPeriod = null))
+    given(sentenceTypeDetailsProvider.getSentenceTypeDetails(any()))
+      .willReturn(aValidSentenceTypeDetails())
+
+    given(remandAndSentencingApiClient.getPrisonerCharges(any(), anyOrNull(), anyOrNull()))
+      .willReturn(
+        aRasPrisonerCharges(
+          aValidPersonCharge(offenceCode = "TH68010", sentence = aValidPersonSentence(status = ACTIVE)),
+          aValidPersonCharge(offenceCode = "CJ88116", sentence = aValidPersonSentence(status = INACTIVE)),
+        ),
+      )
+
+    val expectedSentencingData = LegacySentencingData(
+      sentences = listOf(
+        aRasSentence(classification = STANDARD, legacySentenceCalcType = "ADIMP_ORA", legacySentenceCategory = "2020", offence = Offence(offenceCode = "TH68010", outcomeCode = "1002")),
+      ),
+      offences = listOf(
+        Offence(offenceCode = "TH68010", outcomeCode = "1002"),
+        Offence(offenceCode = "CJ88116", outcomeCode = "1002"), // FIXME IS-231 - this should not be included in the offences list as it is part of a sentence we dont process
+      ),
+    )
+
+    // When
+    legacyDataService.calculate(prisonNumber)
+
+    // Then
+    verify(imprisonmentStatusCalculator).calculate(expectedSentencingData)
+  }
+
+  @Test
+  fun `should call the ImprisonmentStatusCalculator including MANY_CHARGES_DATA_FIX sentences with active legacy data`() {
+    // Given
+    val prisonNumber = randomValidPrisonNumber()
+
+    given(imprisonmentStatusCalculatedAtRepository.findById(prisonNumber)).willReturn(Optional.empty())
+    given(prisonerSearchApiClient.getPrisoner(any()))
+      .willReturn(aValidPrisoner(prisonNumber = prisonNumber))
+    given(personLocationApiClient.getLatestPeriodOfCustody(any()))
+      .willReturn(aValidPeriodOfCustody(previousPeriod = null))
+    given(sentenceTypeDetailsProvider.getSentenceTypeDetails(any()))
+      .willReturn(aValidSentenceTypeDetails())
+
+    given(remandAndSentencingApiClient.getPrisonerCharges(any(), anyOrNull(), anyOrNull()))
+      .willReturn(
+        aRasPrisonerCharges(
+          aValidPersonCharge(offenceCode = "TH68010", sentence = aValidPersonSentence(status = MANY_CHARGES_DATA_FIX, legacyData = aValidSentenceLegacyData(active = true))),
+          aValidPersonCharge(offenceCode = "CJ88116", sentence = aValidPersonSentence(status = INACTIVE)),
+        ),
+      )
+
+    val expectedSentencingData = LegacySentencingData(
+      sentences = listOf(
+        aRasSentence(classification = STANDARD, legacySentenceCalcType = "ADIMP_ORA", legacySentenceCategory = "2020", offence = Offence(offenceCode = "TH68010", outcomeCode = "1002")),
+      ),
+      offences = listOf(
+        Offence(offenceCode = "TH68010", outcomeCode = "1002"),
+        Offence(offenceCode = "CJ88116", outcomeCode = "1002"), // FIXME IS-231 - this should not be included in the offences list as it is part of a sentence we dont process
+      ),
+    )
+
+    // When
+    legacyDataService.calculate(prisonNumber)
+
+    // Then
+    verify(imprisonmentStatusCalculator).calculate(expectedSentencingData)
+  }
+
+  @Test
+  fun `should call the ImprisonmentStatusCalculator excluding MANY_CHARGES_DATA_FIX sentences without active legacy data`() {
+    // Given
+    val prisonNumber = randomValidPrisonNumber()
+
+    given(imprisonmentStatusCalculatedAtRepository.findById(prisonNumber)).willReturn(Optional.empty())
+    given(prisonerSearchApiClient.getPrisoner(any()))
+      .willReturn(aValidPrisoner(prisonNumber = prisonNumber))
+    given(personLocationApiClient.getLatestPeriodOfCustody(any()))
+      .willReturn(aValidPeriodOfCustody(previousPeriod = null))
+    given(sentenceTypeDetailsProvider.getSentenceTypeDetails(any()))
+      .willReturn(aValidSentenceTypeDetails())
+
+    given(remandAndSentencingApiClient.getPrisonerCharges(any(), anyOrNull(), anyOrNull()))
+      .willReturn(
+        aRasPrisonerCharges(
+          aValidPersonCharge(offenceCode = "TH68010", sentence = aValidPersonSentence(status = MANY_CHARGES_DATA_FIX, legacyData = aValidSentenceLegacyData(active = false))),
+          aValidPersonCharge(offenceCode = "CJ88116", sentence = aValidPersonSentence(status = INACTIVE)),
+        ),
+      )
+
+    val expectedSentencingData = LegacySentencingData(
+      sentences = emptyList(),
+      offences = listOf(
+        Offence(offenceCode = "TH68010", outcomeCode = "1002"), // FIXME IS-231 - this should not be included in the offences list as it is part of a sentence we dont process
+        Offence(offenceCode = "CJ88116", outcomeCode = "1002"), // FIXME IS-231 - this should not be included in the offences list as it is part of a sentence we dont process
+      ),
+    )
+
+    // When
+    legacyDataService.calculate(prisonNumber)
+
+    // Then
+    verify(imprisonmentStatusCalculator).calculate(expectedSentencingData)
+  }
+
+  @Test
+  fun `should call the ImprisonmentStatusCalculator excluding sentences that are not ACTIVE and not MANY_CHARGES_DATA_FIX with active legacy data`() {
+    // Given
+    val prisonNumber = randomValidPrisonNumber()
+
+    given(imprisonmentStatusCalculatedAtRepository.findById(prisonNumber)).willReturn(Optional.empty())
+    given(prisonerSearchApiClient.getPrisoner(any()))
+      .willReturn(aValidPrisoner(prisonNumber = prisonNumber))
+    given(personLocationApiClient.getLatestPeriodOfCustody(any()))
+      .willReturn(aValidPeriodOfCustody(previousPeriod = null))
+    given(sentenceTypeDetailsProvider.getSentenceTypeDetails(any()))
+      .willReturn(aValidSentenceTypeDetails())
+
+    given(remandAndSentencingApiClient.getPrisonerCharges(any(), anyOrNull(), anyOrNull()))
+      .willReturn(
+        aRasPrisonerCharges(
+          aValidPersonCharge(offenceCode = "TH68010", sentence = aValidPersonSentence(status = MANY_CHARGES_DATA_FIX, legacyData = aValidSentenceLegacyData(active = false))),
+          aValidPersonCharge(offenceCode = "CJ88116", sentence = aValidPersonSentence(status = INACTIVE)),
+          aValidPersonCharge(offenceCode = "SX56025-029N", sentence = aValidPersonSentence(status = ACTIVE)),
+          aValidPersonCharge(offenceCode = "MD71174", sentence = aValidPersonSentence(status = INACTIVE)),
+          aValidPersonCharge(offenceCode = "MD71171", sentence = aValidPersonSentence(status = MANY_CHARGES_DATA_FIX, legacyData = aValidSentenceLegacyData(active = true))),
+          aValidPersonCharge(offenceCode = "RT88576B", sentence = aValidPersonSentence(status = DUPLICATE)),
+          aValidPersonCharge(offenceCode = "BA76004", sentence = aValidPersonSentence(status = DELETED)),
+        ),
+      )
+
+    val expectedSentencingData = LegacySentencingData(
+      sentences = listOf(
+        aRasSentence(classification = STANDARD, legacySentenceCalcType = "ADIMP_ORA", legacySentenceCategory = "2020", offence = Offence(offenceCode = "SX56025-029N", outcomeCode = "1002")),
+        aRasSentence(classification = STANDARD, legacySentenceCalcType = "ADIMP_ORA", legacySentenceCategory = "2020", offence = Offence(offenceCode = "MD71171", outcomeCode = "1002")),
+      ),
+      offences = listOf(
+        Offence(offenceCode = "TH68010", outcomeCode = "1002"), // FIXME IS-231 - this should not be included in the offences list as it is part of a sentence we dont process
+        Offence(offenceCode = "CJ88116", outcomeCode = "1002"), // FIXME IS-231 - this should not be included in the offences list as it is part of a sentence we dont process
+        Offence(offenceCode = "SX56025-029N", outcomeCode = "1002"),
+        Offence(offenceCode = "MD71174", outcomeCode = "1002"), // FIXME IS-231 - this should not be included in the offences list as it is part of a sentence we dont process
+        Offence(offenceCode = "MD71171", outcomeCode = "1002"),
+        Offence(offenceCode = "RT88576B", outcomeCode = "1002"), // FIXME IS-231 - this should not be included in the offences list as it is part of a sentence we dont process
+        Offence(offenceCode = "BA76004", outcomeCode = "1002"), // FIXME IS-231 - this should not be included in the offences list as it is part of a sentence we dont process
+      ),
+    )
+
+    // When
+    legacyDataService.calculate(prisonNumber)
+
+    // Then
+    verify(imprisonmentStatusCalculator).calculate(expectedSentencingData)
   }
 
   // IS-181: we assume that an empty list of charges from RaS is never valid, so the status is not calculated
@@ -610,63 +777,5 @@ class LegacyDataServiceTest {
   private fun aRasPrisonerCharges(vararg charges: PersonCharge) = PrisonerCharges(
     charges = charges.toList(),
     rawJson = """{"charges": []}""",
-  )
-
-  private fun aRasCharge(
-    offenceCode: String,
-    outcome: ChargeOutcome? = null,
-    legacyData: ChargeLegacyData? = null,
-    sentence: PersonSentence? = null,
-  ) = PersonCharge(
-    chargeUuid = UUID.randomUUID(),
-    offenceCode = offenceCode,
-    aggravatingFactors = emptyList(),
-    outcome = outcome,
-    legacyData = legacyData,
-    sentence = sentence,
-    appearanceDate = LocalDate.now(),
-    appearanceCreatedAt = LocalDateTime.now(),
-  )
-
-  private fun aRasChargeOutcome(nomisCode: String) = ChargeOutcome(
-    outcomeUuid = UUID.randomUUID(),
-    outcomeName = "An outcome",
-    nomisCode = nomisCode,
-    outcomeType = "SENTENCING",
-    displayOrder = 1,
-    dispositionCode = "FINAL",
-    status = ChargeOutcome.Status.ACTIVE,
-  )
-
-  private fun aRasSentence(
-    sentenceType: SentenceType? = null,
-    legacyData: SentenceLegacyData? = null,
-    periodLengths: List<PersonPeriodLength> = emptyList(),
-  ) = PersonSentence(
-    sentenceUuid = UUID.randomUUID(),
-    periodLengths = periodLengths,
-    sentenceServeType = "FORTHWITH",
-    hasRecall = false,
-    status = PersonSentence.Status.ACTIVE,
-    sentenceType = sentenceType,
-    legacyData = legacyData,
-  )
-
-  private fun aRasSentenceType(sentenceTypeUuid: UUID) = SentenceType(
-    sentenceTypeUuid = sentenceTypeUuid,
-    description = "A sentence type",
-    classification = SentenceType.Classification.STANDARD,
-    displayOrder = 1,
-  )
-
-  private fun aRasSentenceTypeDetails(sentenceTypeUuid: UUID, nomisCjaCode: String, nomisSentenceCalcType: String) = SentenceTypeDetails(
-    sentenceTypeUuid = sentenceTypeUuid,
-    description = "A sentence type",
-    classification = STANDARD,
-    displayOrder = 1,
-    isRecallable = true,
-    nomisCjaCode = nomisCjaCode,
-    nomisSentenceCalcType = nomisSentenceCalcType,
-    status = SentenceTypeDetails.Status.ACTIVE,
   )
 }

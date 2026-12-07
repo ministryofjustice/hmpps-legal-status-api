@@ -1,0 +1,780 @@
+{
+  "jiraReference": "IS-229",
+  "receptionDate": "2025-12-17",
+  "previousPeriodConcludedAt": null,
+  "currentPeriodConcludedAt": null,
+  "expectedStatus": "ADIMP_ORA20",
+  "rasData": {
+    "personCharges": {
+      "charges": [
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "2004",
+            "outcomeName": "Not guilty",
+            "outcomeType": "NON_CUSTODIAL",
+            "outcomeUuid": "86776327-7e1f-4830-bd4e-69168b3b0197",
+            "displayOrder": 90,
+            "dispositionCode": "FINAL"
+          },
+          "sentence": null,
+          "chargeUuid": "6288e7ed-af38-4542-aa65-26efbe836092",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault by beating",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CJ88116",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-10-09T13:44:39.512728Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "2004",
+            "outcomeName": "Not guilty",
+            "outcomeType": "NON_CUSTODIAL",
+            "outcomeUuid": "86776327-7e1f-4830-bd4e-69168b3b0197",
+            "displayOrder": 90,
+            "dispositionCode": "FINAL"
+          },
+          "sentence": null,
+          "chargeUuid": "f7b561a2-8084-469f-a43c-a99975a249a4",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Criminal damage to property - value under £5000",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CD71039",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-10-09T13:44:39.512728Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "2004",
+            "outcomeName": "Not guilty",
+            "outcomeType": "NON_CUSTODIAL",
+            "outcomeUuid": "86776327-7e1f-4830-bd4e-69168b3b0197",
+            "displayOrder": 90,
+            "dispositionCode": "FINAL"
+          },
+          "sentence": null,
+          "chargeUuid": "fd9c7ccf-d9cd-47eb-af38-7d937aa76a38",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Stalking involving fear of violence",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "PH97010",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": "2026-08-24",
+          "offenceStartDate": "2026-07-31",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-10-09T13:44:39.512728Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "2004",
+            "outcomeName": "Not guilty",
+            "outcomeType": "NON_CUSTODIAL",
+            "outcomeUuid": "86776327-7e1f-4830-bd4e-69168b3b0197",
+            "displayOrder": 90,
+            "dispositionCode": "FINAL"
+          },
+          "sentence": null,
+          "chargeUuid": "a5fbe26c-dadc-4ebd-9932-408926cbaa95",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Criminal damage to property - value under £5000",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CD71039",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-10-09T13:44:39.512728Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "1002",
+            "outcomeName": "Imprisonment",
+            "outcomeType": "SENTENCING",
+            "outcomeUuid": "f17328cf-ceaa-43c2-930a-26cf74480e18",
+            "displayOrder": 10,
+            "dispositionCode": "FINAL"
+          },
+          "sentence": {
+            "status": "MANY_CHARGES_DATA_FIX",
+            "hasRecall": false,
+            "fineAmount": null,
+            "legacyData": {
+              "active": true,
+              "bookingId": 3069031,
+              "postedDate": "2026-12-04T14:19:41.429434",
+              "sentenceCalcType": null,
+              "sentenceCategory": null,
+              "sentenceTypeDesc": null,
+              "nomisLineReference": "6"
+            },
+            "chargeNumber": null,
+            "sentenceType": {
+              "hintText": null,
+              "description": "ORA SDS (Offender rehabilitation act standard determinate sentence)",
+              "displayOrder": 40,
+              "classification": "STANDARD",
+              "sentenceTypeUuid": "e138374d-810f-4718-a81a-1c9d4745031e"
+            },
+            "sentenceUuid": "c0929396-837c-4b27-9cee-545cd91fe6d0",
+            "periodLengths": [
+              {
+                "days": null,
+                "weeks": null,
+                "years": null,
+                "months": 16,
+                "legacyData": {
+                  "lifeSentence": false,
+                  "sentenceTermCode": "IMP",
+                  "sentenceTermDescription": "Imprisonment"
+                },
+                "periodOrder": "years,months,weeks,days",
+                "periodLengthType": "SENTENCE_LENGTH",
+                "periodLengthUuid": "42cce227-6591-4359-b738-fd46f496462d"
+              }
+            ],
+            "convictionDate": null,
+            "latestRecallType": null,
+            "sentenceServeType": "CONCURRENT",
+            "consecutiveToSentenceUuid": null
+          },
+          "chargeUuid": "68e56d28-8929-4914-a96a-fcdd16dffe5a",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Harassment - breach of a restraining order on conviction",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "SE20002",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-23",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-10-09T13:44:39.512728Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "1002",
+            "outcomeName": "Imprisonment",
+            "outcomeType": "SENTENCING",
+            "outcomeUuid": "f17328cf-ceaa-43c2-930a-26cf74480e18",
+            "displayOrder": 10,
+            "dispositionCode": "FINAL"
+          },
+          "sentence": {
+            "status": "MANY_CHARGES_DATA_FIX",
+            "hasRecall": false,
+            "fineAmount": null,
+            "legacyData": {
+              "active": true,
+              "bookingId": 3069031,
+              "postedDate": "2026-12-04T14:19:41.429434",
+              "sentenceCalcType": null,
+              "sentenceCategory": null,
+              "sentenceTypeDesc": null,
+              "nomisLineReference": "6"
+            },
+            "chargeNumber": null,
+            "sentenceType": {
+              "hintText": null,
+              "description": "ORA SDS (Offender rehabilitation act standard determinate sentence)",
+              "displayOrder": 40,
+              "classification": "STANDARD",
+              "sentenceTypeUuid": "e138374d-810f-4718-a81a-1c9d4745031e"
+            },
+            "sentenceUuid": "c0929396-837c-4b27-9cee-545cd91fe6d0",
+            "periodLengths": [
+              {
+                "days": null,
+                "weeks": null,
+                "years": null,
+                "months": 16,
+                "legacyData": {
+                  "lifeSentence": false,
+                  "sentenceTermCode": "IMP",
+                  "sentenceTermDescription": "Imprisonment"
+                },
+                "periodOrder": "years,months,weeks,days",
+                "periodLengthType": "SENTENCE_LENGTH",
+                "periodLengthUuid": "42cce227-6591-4359-b738-fd46f496462d"
+              }
+            ],
+            "convictionDate": null,
+            "latestRecallType": null,
+            "sentenceServeType": "CONCURRENT",
+            "consecutiveToSentenceUuid": null
+          },
+          "chargeUuid": "557058be-b245-46f1-af38-abf42aa63147",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Harassment - breach of a restraining order on conviction",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "SE20002",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": "2026-08-20",
+          "offenceStartDate": "2026-08-01",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-10-09T13:44:39.512728Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "1002",
+            "outcomeName": "Imprisonment",
+            "outcomeType": "SENTENCING",
+            "outcomeUuid": "f17328cf-ceaa-43c2-930a-26cf74480e18",
+            "displayOrder": 10,
+            "dispositionCode": "FINAL"
+          },
+          "sentence": {
+            "status": "MANY_CHARGES_DATA_FIX",
+            "hasRecall": false,
+            "fineAmount": null,
+            "legacyData": {
+              "active": true,
+              "bookingId": 3069031,
+              "postedDate": "2026-12-04T14:19:41.429434",
+              "sentenceCalcType": null,
+              "sentenceCategory": null,
+              "sentenceTypeDesc": null,
+              "nomisLineReference": "6"
+            },
+            "chargeNumber": null,
+            "sentenceType": {
+              "hintText": null,
+              "description": "ORA SDS (Offender rehabilitation act standard determinate sentence)",
+              "displayOrder": 40,
+              "classification": "STANDARD",
+              "sentenceTypeUuid": "e138374d-810f-4718-a81a-1c9d4745031e"
+            },
+            "sentenceUuid": "c0929396-837c-4b27-9cee-545cd91fe6d0",
+            "periodLengths": [
+              {
+                "days": null,
+                "weeks": null,
+                "years": null,
+                "months": 16,
+                "legacyData": {
+                  "lifeSentence": false,
+                  "sentenceTermCode": "IMP",
+                  "sentenceTermDescription": "Imprisonment"
+                },
+                "periodOrder": "years,months,weeks,days",
+                "periodLengthType": "SENTENCE_LENGTH",
+                "periodLengthUuid": "42cce227-6591-4359-b738-fd46f496462d"
+              }
+            ],
+            "convictionDate": null,
+            "latestRecallType": null,
+            "sentenceServeType": "CONCURRENT",
+            "consecutiveToSentenceUuid": null
+          },
+          "chargeUuid": "c9ad38f7-94e5-4939-a66a-c046ec83006d",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Harassment - breach of a restraining order on conviction",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "SE20002",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": "2026-08-24",
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-10-09T13:44:39.512728Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "2004",
+            "outcomeName": "Not guilty",
+            "outcomeType": "NON_CUSTODIAL",
+            "outcomeUuid": "86776327-7e1f-4830-bd4e-69168b3b0197",
+            "displayOrder": 90,
+            "dispositionCode": "FINAL"
+          },
+          "sentence": null,
+          "chargeUuid": "65de62b5-b3c1-48fc-9fe7-5e5de1cc1e37",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Criminal damage to property - value under £5000",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CD71039",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-23",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-10-09T13:44:39.512728Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4565",
+            "outcomeName": "Send to Crown Court for trial ",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "8976a19b-ab84-4881-b8c7-cf7b1978a262",
+            "displayOrder": 600,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "fd9c7ccf-d9cd-47eb-af38-7d937aa76a38",
+          "legacyData": {
+            "postedDate": "2026-10-09",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Stalking involving fear of violence",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "PH97010",
+          "appearanceDate": "2026-10-09",
+          "offenceEndDate": "2026-08-24",
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.723864Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4565",
+            "outcomeName": "Send to Crown Court for trial ",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "8976a19b-ab84-4881-b8c7-cf7b1978a262",
+            "displayOrder": 600,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "65de62b5-b3c1-48fc-9fe7-5e5de1cc1e37",
+          "legacyData": {
+            "postedDate": "2026-10-09",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Criminal damage to property - value under £5000",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CD71039",
+          "appearanceDate": "2026-10-09",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-23",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.723864Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4565",
+            "outcomeName": "Send to Crown Court for trial ",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "8976a19b-ab84-4881-b8c7-cf7b1978a262",
+            "displayOrder": 600,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "557058be-b245-46f1-af38-abf42aa63147",
+          "legacyData": {
+            "postedDate": "2026-10-09",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Harassment - breach of a restraining order on conviction",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "SE20002",
+          "appearanceDate": "2026-10-09",
+          "offenceEndDate": "2026-08-20",
+          "offenceStartDate": "2026-08-01",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.723864Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4565",
+            "outcomeName": "Send to Crown Court for trial ",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "8976a19b-ab84-4881-b8c7-cf7b1978a262",
+            "displayOrder": 600,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "68e56d28-8929-4914-a96a-fcdd16dffe5a",
+          "legacyData": {
+            "postedDate": "2026-10-09",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Harassment - breach of a restraining order on conviction",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "SE20002",
+          "appearanceDate": "2026-10-09",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-23",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.723864Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4565",
+            "outcomeName": "Send to Crown Court for trial ",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "8976a19b-ab84-4881-b8c7-cf7b1978a262",
+            "displayOrder": 600,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "c9ad38f7-94e5-4939-a66a-c046ec83006d",
+          "legacyData": {
+            "postedDate": "2026-10-09",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Harassment - breach of a restraining order on conviction",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "SE20002",
+          "appearanceDate": "2026-10-09",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.723864Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4565",
+            "outcomeName": "Send to Crown Court for trial ",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "8976a19b-ab84-4881-b8c7-cf7b1978a262",
+            "displayOrder": 600,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "6288e7ed-af38-4542-aa65-26efbe836092",
+          "legacyData": {
+            "postedDate": "2026-10-09",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault by beating",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CJ88116",
+          "appearanceDate": "2026-10-09",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.723864Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4565",
+            "outcomeName": "Send to Crown Court for trial ",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "8976a19b-ab84-4881-b8c7-cf7b1978a262",
+            "displayOrder": 600,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "f7b561a2-8084-469f-a43c-a99975a249a4",
+          "legacyData": {
+            "postedDate": "2026-10-09",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Criminal damage to property - value under £5000",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CD71039",
+          "appearanceDate": "2026-10-09",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.723864Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4565",
+            "outcomeName": "Send to Crown Court for trial ",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "8976a19b-ab84-4881-b8c7-cf7b1978a262",
+            "displayOrder": 600,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "a5fbe26c-dadc-4ebd-9932-408926cbaa95",
+          "legacyData": {
+            "postedDate": "2026-10-09",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Criminal damage to property - value under £5000",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CD71039",
+          "appearanceDate": "2026-10-09",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.723864Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "fd9c7ccf-d9cd-47eb-af38-7d937aa76a38",
+          "legacyData": null,
+          "offenceCode": "PH97010",
+          "appearanceDate": "2026-09-12",
+          "offenceEndDate": "2026-08-24",
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.727479Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "65de62b5-b3c1-48fc-9fe7-5e5de1cc1e37",
+          "legacyData": null,
+          "offenceCode": "CD71039",
+          "appearanceDate": "2026-09-12",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-23",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.727479Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "557058be-b245-46f1-af38-abf42aa63147",
+          "legacyData": null,
+          "offenceCode": "SE20002",
+          "appearanceDate": "2026-09-12",
+          "offenceEndDate": "2026-08-20",
+          "offenceStartDate": "2026-08-01",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.727479Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "68e56d28-8929-4914-a96a-fcdd16dffe5a",
+          "legacyData": null,
+          "offenceCode": "SE20002",
+          "appearanceDate": "2026-09-12",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-23",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.727479Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "c9ad38f7-94e5-4939-a66a-c046ec83006d",
+          "legacyData": null,
+          "offenceCode": "SE20002",
+          "appearanceDate": "2026-09-12",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.727479Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "6288e7ed-af38-4542-aa65-26efbe836092",
+          "legacyData": null,
+          "offenceCode": "CJ88116",
+          "appearanceDate": "2026-09-12",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.727479Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "f7b561a2-8084-469f-a43c-a99975a249a4",
+          "legacyData": null,
+          "offenceCode": "CD71039",
+          "appearanceDate": "2026-09-12",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.727479Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "a5fbe26c-dadc-4ebd-9932-408926cbaa95",
+          "legacyData": null,
+          "offenceCode": "CD71039",
+          "appearanceDate": "2026-09-12",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-20",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-14T10:32:10.727479Z",
+          "findingOfDomesticAbuse": null
+        }
+      ]
+    },
+    "sentenceTypeDetails": {
+      "e138374d-810f-4718-a81a-1c9d4745031e": {
+        "status": "ACTIVE",
+        "hintText": null,
+        "description": "ORA SDS (Offender rehabilitation act standard determinate sentence)",
+        "displayOrder": 40,
+        "isRecallable": true,
+        "nomisCjaCode": "2020",
+        "classification": "STANDARD",
+        "maxAgeExclusive": null,
+        "minAgeInclusive": 21,
+        "maxDateExclusive": null,
+        "minDateInclusive": "2020-12-01",
+        "sentenceTypeUuid": "e138374d-810f-4718-a81a-1c9d4745031e",
+        "nomisSentenceCalcType": "ADIMP_ORA",
+        "maxOffenceDateExclusive": null,
+        "minOffenceDateInclusive": "2015-02-01"
+      }
+    }
+  },
+  "offenceSeverities": {
+    "CD71039": 149,
+    "CJ88116": 105,
+    "PH97010": 8,
+    "SE20002": 8
+  }
+}
