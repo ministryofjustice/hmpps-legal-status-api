@@ -13,4 +13,6 @@ interface OffenderImprisonmentStatusRepository : JpaRepository<OffenderImprisonm
 
   fun getAllByPrisonId(prisonId: String): List<OffenderImprisonmentStatusEntity>
   fun id(id: UUID): MutableList<OffenderImprisonmentStatusEntity>
+
+  fun deleteAllByPrisonNumber(prisonNumber: String): Int
 }

@@ -14,18 +14,20 @@ import org.springframework.web.bind.annotation.RestController
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.HAS_SYNC_RO
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.HAS_SYNC_RW
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.PRISON_NUMBER_PATTERN
-import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusIdMapping
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusesResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationBulkCreateImprisonmentStatusesResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationCreateImprisonmentStatusesRequest
+import uk.gov.justice.digital.hmpps.legalstatusapi.service.sync.ImprisonmentStatusSyncService
 import java.time.LocalDateTime
 import java.util.UUID
 
 @RestController
 @RequestMapping(value = ["/sync/migration"])
-class ImprisonmentStatusMigrationResource {
+class ImprisonmentStatusMigrationResource(
+  private val imprisonmentStatusSyncService: ImprisonmentStatusSyncService,
+) {
 
   @GetMapping("/{prisonNumber}")
   @PreAuthorize(HAS_SYNC_RO)
@@ -68,16 +70,5 @@ class ImprisonmentStatusMigrationResource {
   fun syncMigrationCreateImprisonmentStatuses(
     @PathVariable @Pattern(regexp = PRISON_NUMBER_PATTERN, message = "prisonNumber must be a valid prison number") prisonNumber: String,
     @Valid @RequestBody requestBody: SyncMigrationCreateImprisonmentStatusesRequest,
-  ): SyncMigrationBulkCreateImprisonmentStatusesResponse {
-    // TODO - replace with real implementation: replace all Imprisonment Statuses for the prisoner, returning the mapping of legacy composite key to DPS IDs
-    return SyncMigrationBulkCreateImprisonmentStatusesResponse(
-      createdImprisonmentStatusIds = requestBody.imprisonmentStatuses.map {
-        ImprisonmentStatusIdMapping(
-          nomisBookingId = it.nomisBookingId,
-          nomisSequenceNumber = it.nomisSequenceNumber,
-          dpsId = UUID.randomUUID(),
-        )
-      },
-    )
-  }
+  ): SyncMigrationBulkCreateImprisonmentStatusesResponse = imprisonmentStatusSyncService.replaceAllImprisonmentStatusesForPrisoner(prisonNumber, requestBody)
 }
