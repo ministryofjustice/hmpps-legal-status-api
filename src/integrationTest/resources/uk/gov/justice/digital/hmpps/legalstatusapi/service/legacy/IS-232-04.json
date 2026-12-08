@@ -1,0 +1,356 @@
+{
+  "jiraReference": "IS-232",
+  "receptionDate": "2018-11-23",
+  "previousPeriodConcludedAt": "2025-06-16T10:12:58.000000",
+  "currentPeriodConcludedAt": null,
+  "expectedStatus": "LR_LASPO_DR",
+  "rasData": {
+    "personCharges": {
+      "charges": [
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4016",
+            "outcomeName": "Commit to Crown Court for sentence in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "daed8a56-a5e7-4bba-807a-ede788f2f078",
+            "displayOrder": 530,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "bfb94f03-9e9f-42f9-a93e-52c08a3956ec",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Common assault of an emergency worker",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CJ88159",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-02",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-12-04T12:16:18.92905Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "b66f88d9-591f-499c-9c05-c06493671f39",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Stalking without fear / alarm / distress",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "PH97006",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": "2026-08-02",
+          "offenceStartDate": "2026-05-01",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-12-04T12:16:18.92905Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "6cda3407-ecb2-43d1-8ac0-fcf399717f1d",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-02",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-12-04T12:16:18.92905Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "dbf81693-3b89-44b5-a29d-7ec27542b7ea",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Intentional strangulation",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "SC15005",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-02",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-12-04T12:16:18.92905Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "b66f88d9-591f-499c-9c05-c06493671f39",
+          "legacyData": {
+            "postedDate": "2026-09-02",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Stalking without fear / alarm / distress",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "PH97006",
+          "appearanceDate": "2026-09-01",
+          "offenceEndDate": "2026-08-02",
+          "offenceStartDate": "2026-05-01",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-02T08:48:18.92753Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "bfb94f03-9e9f-42f9-a93e-52c08a3956ec",
+          "legacyData": {
+            "postedDate": "2026-09-02",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Common assault of an emergency worker",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CJ88159",
+          "appearanceDate": "2026-09-01",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-02",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-02T08:48:18.92753Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "6cda3407-ecb2-43d1-8ac0-fcf399717f1d",
+          "legacyData": {
+            "postedDate": "2026-09-02",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-09-01",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-02",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-02T08:48:18.92753Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "dbf81693-3b89-44b5-a29d-7ec27542b7ea",
+          "legacyData": {
+            "postedDate": "2026-09-02",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Intentional strangulation",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "SC15005",
+          "appearanceDate": "2026-09-01",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-02",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-09-02T08:48:18.92753Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "b66f88d9-591f-499c-9c05-c06493671f39",
+          "legacyData": {
+            "postedDate": "2026-08-07",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Stalking without fear / alarm / distress",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "PH97006",
+          "appearanceDate": "2026-08-04",
+          "offenceEndDate": "2026-08-02",
+          "offenceStartDate": "2026-05-01",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-08-07T12:32:28.914451Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "bfb94f03-9e9f-42f9-a93e-52c08a3956ec",
+          "legacyData": {
+            "postedDate": "2026-08-07",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Common assault of an emergency worker",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CJ88159",
+          "appearanceDate": "2026-08-04",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-02",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-08-07T12:32:28.914451Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "6cda3407-ecb2-43d1-8ac0-fcf399717f1d",
+          "legacyData": {
+            "postedDate": "2026-08-07",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-08-04",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-02",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-08-07T12:32:28.914451Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "dbf81693-3b89-44b5-a29d-7ec27542b7ea",
+          "legacyData": {
+            "postedDate": "2026-08-07",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Intentional strangulation",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "SC15005",
+          "appearanceDate": "2026-08-04",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-02",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-08-07T12:32:28.914451Z",
+          "findingOfDomesticAbuse": null
+        }
+      ]
+    },
+    "sentenceTypeDetails": {}
+  },
+  "offenceSeverities": {
+    "CJ88159": 8,
+    "OF61102": 8,
+    "PH97006": 195,
+    "SC15005": 8
+  }
+}

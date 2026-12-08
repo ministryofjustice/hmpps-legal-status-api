@@ -1,0 +1,37 @@
+{
+  "jiraReference": "IS-232",
+  "receptionDate": "2024-08-22",
+  "previousPeriodConcludedAt": "2026-09-10T09:21:32.000000",
+  "currentPeriodConcludedAt": null,
+  "expectedStatus": "FTR_56ORA",
+  "rasData": {
+    "personCharges": {
+      "charges": [
+        {
+          "outcome": null,
+          "sentence": null,
+          "chargeUuid": "14226fa6-6040-472f-bb1f-fdfadf0e3624",
+          "legacyData": {
+            "postedDate": "2026-11-24",
+            "nomisOutcomeCode": "1501",
+            "offenceDescription": "Burglary dwelling and theft - no violence",
+            "outcomeDescription": "Recall to Prison",
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": "F"
+          },
+          "offenceCode": "TH68036",
+          "appearanceDate": "2026-10-01",
+          "offenceEndDate": null,
+          "offenceStartDate": "2024-04-29",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-24T15:56:28.787264Z",
+          "findingOfDomesticAbuse": null
+        }
+      ]
+    },
+    "sentenceTypeDetails": {}
+  },
+  "offenceSeverities": {
+    "TH68036": 28
+  }
+}

@@ -1,0 +1,808 @@
+{
+  "jiraReference": "IS-232",
+  "receptionDate": "2026-11-02",
+  "previousPeriodConcludedAt": "2026-06-25T10:21:23.000000",
+  "currentPeriodConcludedAt": null,
+  "expectedStatus": "LR_ORA",
+  "rasData": {
+    "personCharges": {
+      "charges": [
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "5853dbb8-bde5-46f6-aa75-08d8b5d018d8",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Intentional strangulation",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "SC15005",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-09-05",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:35:53.604687Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "73ea3550-2511-4c47-9c2f-01a25205881c",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-07-04",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:35:53.604687Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "7d260bb1-edad-43a4-812e-2b5f11023732",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-05-01",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:35:53.604687Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "e3fc6020-d359-4a08-a7be-9c4a749b72dd",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-07-09",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:35:53.604687Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "4e58a2dc-a5da-410c-a000-518302f2c87d",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Engage in controlling / coercive behaviour in an intimate / family relationship",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "SC15004",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": "2026-10-06",
+          "offenceStartDate": "2025-02-11",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:35:53.604687Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "46f8aa87-6da7-4d60-8694-344f0a9c18c4",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-01-06",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:35:53.604687Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "9e854c42-efde-48da-ba71-87717ae65cf8",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-04-11",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:35:53.604687Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "6f436577-6e75-4cf8-b6aa-fcb7a76592e6",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault by beating",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CJ88116",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2025-12-19",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:35:53.604687Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "db36e982-7dc6-49a9-bad2-9c4a30ba101d",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-09-19",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:35:53.604687Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "bb7fdd6f-a87a-4381-89f8-54647bc17589",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": "2026-03-21",
+          "offenceStartDate": "2026-03-18",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:35:53.604687Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "4ac0cadb-a05a-4aef-8a6b-e212146ce264",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault by beating",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CJ88116",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": "2026-09-30",
+          "offenceStartDate": "2026-09-01",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:35:53.604687Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "eb04d948-91b8-41c8-a318-59ed77c66070",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-09-10",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:35:53.604687Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4004",
+            "outcomeName": "Convicted awaiting sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "ec2499bb-4413-4601-86f3-3fe70fe6f8a8",
+            "displayOrder": 550,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "193139ea-3cc2-4cdb-8092-330f70cd9c34",
+          "legacyData": {
+            "postedDate": "2026-12-04",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault by beating",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CJ88116",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-03",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:35:53.604687Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "eb04d948-91b8-41c8-a318-59ed77c66070",
+          "legacyData": {
+            "postedDate": "2026-11-03",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-11-02",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-09-10",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:30:58.199058Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "73ea3550-2511-4c47-9c2f-01a25205881c",
+          "legacyData": {
+            "postedDate": "2026-11-03",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-11-02",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-07-04",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:30:58.199058Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "db36e982-7dc6-49a9-bad2-9c4a30ba101d",
+          "legacyData": {
+            "postedDate": "2026-11-03",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-11-02",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-09-19",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:30:58.199058Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "9e854c42-efde-48da-ba71-87717ae65cf8",
+          "legacyData": {
+            "postedDate": "2026-11-03",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-11-02",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-04-11",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:30:58.199058Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "6f436577-6e75-4cf8-b6aa-fcb7a76592e6",
+          "legacyData": {
+            "postedDate": "2026-11-03",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault by beating",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CJ88116",
+          "appearanceDate": "2026-11-02",
+          "offenceEndDate": null,
+          "offenceStartDate": "2025-12-13",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:30:58.199058Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "bb7fdd6f-a87a-4381-89f8-54647bc17589",
+          "legacyData": {
+            "postedDate": "2026-11-03",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-11-02",
+          "offenceEndDate": "2026-03-21",
+          "offenceStartDate": "2026-03-03",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:30:58.199058Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "193139ea-3cc2-4cdb-8092-330f70cd9c34",
+          "legacyData": {
+            "postedDate": "2026-11-03",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault by beating",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CJ88116",
+          "appearanceDate": "2026-11-02",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-08-03",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:30:58.199058Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "e3fc6020-d359-4a08-a7be-9c4a749b72dd",
+          "legacyData": {
+            "postedDate": "2026-11-03",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-11-02",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-07-09",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:30:58.199058Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "7d260bb1-edad-43a4-812e-2b5f11023732",
+          "legacyData": {
+            "postedDate": "2026-11-03",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-11-02",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-05-01",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:30:58.199058Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "46f8aa87-6da7-4d60-8694-344f0a9c18c4",
+          "legacyData": {
+            "postedDate": "2026-11-03",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-11-02",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-01-06",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:30:58.199058Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "4e58a2dc-a5da-410c-a000-518302f2c87d",
+          "legacyData": {
+            "postedDate": "2026-11-03",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Engage in controlling / coercive behaviour in an intimate / family relationship",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "SC15004",
+          "appearanceDate": "2026-11-02",
+          "offenceEndDate": "2026-10-06",
+          "offenceStartDate": "2025-02-11",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:30:58.199058Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "5853dbb8-bde5-46f6-aa75-08d8b5d018d8",
+          "legacyData": {
+            "postedDate": "2026-11-03",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Intentional strangulation",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "SC15005",
+          "appearanceDate": "2026-11-02",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-09-05",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:30:58.199058Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4560",
+            "outcomeName": "Commit to Crown Court for trial in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "dd912c55-ca0d-4a68-8b0d-ba0a5e73b471",
+            "displayOrder": 540,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "4ac0cadb-a05a-4aef-8a6b-e212146ce264",
+          "legacyData": {
+            "postedDate": "2026-11-03",
+            "nomisOutcomeCode": null,
+            "offenceDescription": "Assault by beating",
+            "outcomeDescription": null,
+            "outcomeConvictionFlag": false,
+            "outcomeDispositionCode": null
+          },
+          "offenceCode": "CJ88116",
+          "appearanceDate": "2026-11-02",
+          "offenceEndDate": "2026-09-30",
+          "offenceStartDate": "2026-09-01",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-03T13:30:58.199058Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": null,
+          "sentence": null,
+          "chargeUuid": "d3cee016-8881-4504-ab2f-516b66d90901",
+          "legacyData": {
+            "postedDate": "2026-11-10",
+            "nomisOutcomeCode": "1501",
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": "Recall to Prison",
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": "F"
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-07-22",
+          "offenceEndDate": "2024-08-31",
+          "offenceStartDate": "2024-01-01",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-10T15:57:52.308898Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": null,
+          "sentence": null,
+          "chargeUuid": "541962ce-1fc7-4a65-a0f2-0dde209eaa64",
+          "legacyData": {
+            "postedDate": "2026-11-10",
+            "nomisOutcomeCode": "1501",
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": "Recall to Prison",
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": "F"
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-07-22",
+          "offenceEndDate": null,
+          "offenceStartDate": "2024-12-03",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-10T15:57:52.308898Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": null,
+          "sentence": null,
+          "chargeUuid": "37bfb540-353d-4578-9983-c100054c7d02",
+          "legacyData": {
+            "postedDate": "2026-11-10",
+            "nomisOutcomeCode": "1501",
+            "offenceDescription": "Assault a person thereby occasioning them actual bodily harm",
+            "outcomeDescription": "Recall to Prison",
+            "outcomeConvictionFlag": true,
+            "outcomeDispositionCode": "F"
+          },
+          "offenceCode": "OF61102",
+          "appearanceDate": "2026-07-22",
+          "offenceEndDate": null,
+          "offenceStartDate": "2024-09-09",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-10T15:57:52.308898Z",
+          "findingOfDomesticAbuse": null
+        }
+      ]
+    },
+    "sentenceTypeDetails": {}
+  },
+  "offenceSeverities": {
+    "CJ88116": 105,
+    "OF61102": 8,
+    "SC15004": 8,
+    "SC15005": 8
+  }
+}

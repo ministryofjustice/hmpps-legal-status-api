@@ -1,0 +1,400 @@
+{
+  "jiraReference": "IS-232",
+  "receptionDate": "2020-05-30",
+  "previousPeriodConcludedAt": "2026-02-19T09:42:00.000000",
+  "currentPeriodConcludedAt": null,
+  "expectedStatus": "LR",
+  "rasData": {
+    "personCharges": {
+      "charges": [
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4001",
+            "outcomeName": "Commit to Crown Court for sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "6cb25a56-56df-4e9e-a8e9-a430d8b5822a",
+            "displayOrder": 520,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "8a99eaf4-d1d7-4734-9f51-3fa575153dcb",
+          "legacyData": null,
+          "offenceCode": "CD71039",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-07",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.638154Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4001",
+            "outcomeName": "Commit to Crown Court for sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "6cb25a56-56df-4e9e-a8e9-a430d8b5822a",
+            "displayOrder": 520,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "212397b8-9b77-45a3-a101-004adc6c0dbb",
+          "legacyData": null,
+          "offenceCode": "TH68027A",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-09",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.638154Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4001",
+            "outcomeName": "Commit to Crown Court for sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "6cb25a56-56df-4e9e-a8e9-a430d8b5822a",
+            "displayOrder": 520,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "03d17b0b-06b6-4f7d-915b-647e99552c7a",
+          "legacyData": null,
+          "offenceCode": "TH68037",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-09",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.638154Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4001",
+            "outcomeName": "Commit to Crown Court for sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "6cb25a56-56df-4e9e-a8e9-a430d8b5822a",
+            "displayOrder": 520,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "67773880-5cea-4b44-addf-f8d406f27421",
+          "legacyData": null,
+          "offenceCode": "TH68027",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-12",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.638154Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4001",
+            "outcomeName": "Commit to Crown Court for sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "6cb25a56-56df-4e9e-a8e9-a430d8b5822a",
+            "displayOrder": 520,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "423fcfd9-4997-4365-b1c3-a4e136b8e923",
+          "legacyData": null,
+          "offenceCode": "TH68037",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-13",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.638154Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4001",
+            "outcomeName": "Commit to Crown Court for sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "6cb25a56-56df-4e9e-a8e9-a430d8b5822a",
+            "displayOrder": 520,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "f0dddac5-fcc8-4cf2-bb90-b4e8bb2e9154",
+          "legacyData": null,
+          "offenceCode": "TH68037",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-18",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.638154Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4001",
+            "outcomeName": "Commit to Crown Court for sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "6cb25a56-56df-4e9e-a8e9-a430d8b5822a",
+            "displayOrder": 520,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "65722aeb-eadc-48c9-830a-7157bf04f9d8",
+          "legacyData": null,
+          "offenceCode": "TH68037",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-22",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.638154Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4001",
+            "outcomeName": "Commit to Crown Court for sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "6cb25a56-56df-4e9e-a8e9-a430d8b5822a",
+            "displayOrder": 520,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "037c27fc-798b-41ab-99bf-cf27fea087a4",
+          "legacyData": null,
+          "offenceCode": "TH68010",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-24",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.638154Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4001",
+            "outcomeName": "Commit to Crown Court for sentence",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "6cb25a56-56df-4e9e-a8e9-a430d8b5822a",
+            "displayOrder": 520,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "44e178ab-ade8-4c83-a803-743bf6e4a787",
+          "legacyData": null,
+          "offenceCode": "CJ88116",
+          "appearanceDate": "2026-12-03",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-24",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.638154Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4016",
+            "outcomeName": "Commit to Crown Court for sentence in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "daed8a56-a5e7-4bba-807a-ede788f2f078",
+            "displayOrder": 530,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "8a99eaf4-d1d7-4734-9f51-3fa575153dcb",
+          "legacyData": null,
+          "offenceCode": "CD71039",
+          "appearanceDate": "2026-11-25",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-07",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.641873Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4016",
+            "outcomeName": "Commit to Crown Court for sentence in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "daed8a56-a5e7-4bba-807a-ede788f2f078",
+            "displayOrder": 530,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "212397b8-9b77-45a3-a101-004adc6c0dbb",
+          "legacyData": null,
+          "offenceCode": "TH68027A",
+          "appearanceDate": "2026-11-25",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-09",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.641873Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4016",
+            "outcomeName": "Commit to Crown Court for sentence in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "daed8a56-a5e7-4bba-807a-ede788f2f078",
+            "displayOrder": 530,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "03d17b0b-06b6-4f7d-915b-647e99552c7a",
+          "legacyData": null,
+          "offenceCode": "TH68037",
+          "appearanceDate": "2026-11-25",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-09",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.641873Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4016",
+            "outcomeName": "Commit to Crown Court for sentence in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "daed8a56-a5e7-4bba-807a-ede788f2f078",
+            "displayOrder": 530,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "67773880-5cea-4b44-addf-f8d406f27421",
+          "legacyData": null,
+          "offenceCode": "TH68027",
+          "appearanceDate": "2026-11-25",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-12",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.641873Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4016",
+            "outcomeName": "Commit to Crown Court for sentence in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "daed8a56-a5e7-4bba-807a-ede788f2f078",
+            "displayOrder": 530,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "423fcfd9-4997-4365-b1c3-a4e136b8e923",
+          "legacyData": null,
+          "offenceCode": "TH68037",
+          "appearanceDate": "2026-11-25",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-13",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.641873Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4016",
+            "outcomeName": "Commit to Crown Court for sentence in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "daed8a56-a5e7-4bba-807a-ede788f2f078",
+            "displayOrder": 530,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "f0dddac5-fcc8-4cf2-bb90-b4e8bb2e9154",
+          "legacyData": null,
+          "offenceCode": "TH68037",
+          "appearanceDate": "2026-11-25",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-18",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.641873Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4016",
+            "outcomeName": "Commit to Crown Court for sentence in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "daed8a56-a5e7-4bba-807a-ede788f2f078",
+            "displayOrder": 530,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "65722aeb-eadc-48c9-830a-7157bf04f9d8",
+          "legacyData": null,
+          "offenceCode": "TH68037",
+          "appearanceDate": "2026-11-25",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-22",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.641873Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4016",
+            "outcomeName": "Commit to Crown Court for sentence in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "daed8a56-a5e7-4bba-807a-ede788f2f078",
+            "displayOrder": 530,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "037c27fc-798b-41ab-99bf-cf27fea087a4",
+          "legacyData": null,
+          "offenceCode": "TH68010",
+          "appearanceDate": "2026-11-25",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-24",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.641873Z",
+          "findingOfDomesticAbuse": null
+        },
+        {
+          "outcome": {
+            "status": "ACTIVE",
+            "nomisCode": "4016",
+            "outcomeName": "Commit to Crown Court for sentence in custody",
+            "outcomeType": "REMAND",
+            "outcomeUuid": "daed8a56-a5e7-4bba-807a-ede788f2f078",
+            "displayOrder": 530,
+            "dispositionCode": "INTERIM"
+          },
+          "sentence": null,
+          "chargeUuid": "44e178ab-ade8-4c83-a803-743bf6e4a787",
+          "legacyData": null,
+          "offenceCode": "CJ88116",
+          "appearanceDate": "2026-11-25",
+          "offenceEndDate": null,
+          "offenceStartDate": "2026-11-24",
+          "aggravatingFactors": [],
+          "appearanceCreatedAt": "2026-11-26T09:55:59.641873Z",
+          "findingOfDomesticAbuse": null
+        }
+      ]
+    },
+    "sentenceTypeDetails": {}
+  },
+  "offenceSeverities": {
+    "CD71039": 149,
+    "CJ88116": 105,
+    "TH68010": 46,
+    "TH68027": 30,
+    "TH68037": 30,
+    "TH68027A": 30
+  }
+}

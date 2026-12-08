@@ -69,6 +69,11 @@ class ImprisonmentStatusCalculationTest : IntegrationTestBase() {
       "IS-229-02",
       "IS-229-03",
       "IS-229-04",
+      "IS-232-01",
+      "IS-232-02",
+      "IS-232-03",
+      "IS-232-04",
+      "IS-232-05",
     ],
   )
   fun `should calculate Imprisonment Status`(jiraReference: String) {
