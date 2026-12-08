@@ -1,6 +1,5 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.resource.sync
 
-import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -117,8 +116,11 @@ class SyncMigrationGetImprisonmentStatusesTest : IntegrationTestBase() {
       .returnResult<ImprisonmentStatusesResponse>()
 
     // Then
-    val actual = response.responseBody.blockFirst()!!.imprisonmentStatuses
-    assertThat(actual).hasSize(2)
-    actual.forEach { assertThat(it).isForPrisonNumber(prisonNumber) }
+    val actual = response.responseBody.blockFirst()
+    assertThat(actual)
+      .hasNumberOfImprisonmentStatuses(2)
+      .allImprisonmentStatuses {
+        it.isForPrisonNumber(prisonNumber)
+      }
   }
 }

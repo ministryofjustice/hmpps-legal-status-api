@@ -298,9 +298,11 @@ class ImprisonmentStatusSyncServiceTest {
       val createdAt = LocalDateTime.now().minusMinutes(1)
       val updatedAt = createdAt
 
+      val imprisonmentStatusId1 = aValidReference()
+      val imprisonmentStatusId2 = aValidReference()
       val offenderImprisonmentStatusEntities = listOf(
         anOffenderImprisonmentStatusEntity(
-          id = aValidReference(),
+          id = imprisonmentStatusId1,
           prisonNumber = prisonNumber,
           comment = "A comment",
           createdAt = createdAt,
@@ -309,7 +311,7 @@ class ImprisonmentStatusSyncServiceTest {
           updatedBy = "AUSER",
         ),
         anOffenderImprisonmentStatusEntity(
-          id = aValidReference(),
+          id = imprisonmentStatusId2,
           prisonNumber = prisonNumber,
           comment = "A comment",
           createdAt = createdAt,
@@ -327,8 +329,16 @@ class ImprisonmentStatusSyncServiceTest {
       // Then
       verify(offenderImprisonmentStatusRepository).getAllByPrisonNumber(prisonNumber)
 
-      assertThat(actual.imprisonmentStatuses)
-        .hasSize(2)
+      assertThat(actual)
+        .hasNumberOfImprisonmentStatuses(2)
+        .imprisonmentStatus(1) {
+          it.isForPrisonNumber(prisonNumber)
+            .hasId(imprisonmentStatusId1)
+        }
+        .imprisonmentStatus(2) {
+          it.isForPrisonNumber(prisonNumber)
+            .hasId(imprisonmentStatusId2)
+        }
     }
   }
 }
