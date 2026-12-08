@@ -162,5 +162,5 @@ class ImprisonmentStatusComparisonService(
     slackApiClient.postToSlackApp(prisonNumber = prisonNumber, nomisStatus = nomisStatus, dpsStatus = dpsStatus, dbReference = mismatchId)
   }
 
-  private fun LegacySentencingData.offenceCodes(): List<String> = sentences.map { it.offence.offenceCode } + offences.map { it.offenceCode }
+  private fun LegacySentencingData.offenceCodes(): List<String> = sentences.map { it.offence.offenceCode } + unSentencedOffences.map { it.offenceCode }
 }

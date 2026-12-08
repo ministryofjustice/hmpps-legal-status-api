@@ -51,7 +51,7 @@ class ImprisonmentStatusCalculatorTest {
       givenSeverities("TH68010" to 50)
       val sentencingData = LegacySentencingData(
         sentences = listOf(aLegacySentence(sentenceCategory = "2003", sentenceCalcType = "ADIMP", offence = anOffence(offenceCode = "TH68010"))),
-        offences = listOf(anOffence(offenceCode = "TH68010")),
+        unSentencedOffences = listOf(anOffence(offenceCode = "TH68010")),
       )
 
       // When
@@ -186,7 +186,7 @@ class ImprisonmentStatusCalculatorTest {
       givenSeverities()
       val sentencingData = LegacySentencingData(
         sentences = listOf(aLegacySentence(offence = anOffence(offenceCode = "SX56087-088N")), aLegacySentence(offence = anOffence(offenceCode = "SX56025-029N"))),
-        offences = listOf(anOffence(offenceCode = "SX56025-029N", outcomeCode = "4565")),
+        unSentencedOffences = listOf(anOffence(offenceCode = "SX56025-029N", outcomeCode = "4565")),
       )
 
       // When
@@ -223,7 +223,7 @@ class ImprisonmentStatusCalculatorTest {
       givenResultCodeMapping("4565", TRL)
       val sentencingData = LegacySentencingData(
         sentences = listOf(aLegacySentence(sentenceCalcType = "UNMAPPED", offence = anOffence(offenceCode = "TH68010"))),
-        offences = listOf(anOffence(offenceCode = "TH68010", outcomeCode = "4565")),
+        unSentencedOffences = listOf(anOffence(offenceCode = "TH68010", outcomeCode = "4565")),
       )
 
       // When
@@ -275,7 +275,7 @@ class ImprisonmentStatusCalculatorTest {
       givenResultCodeMapping("1501", LR) // rank 200
       givenSeverities("MORE01" to 1, "LESS01" to 99)
       val sentencingData = LegacySentencingData(
-        offences = listOf(
+        unSentencedOffences = listOf(
           anOffence(offenceCode = "MORE01", outcomeCode = "4565"),
           anOffence(offenceCode = "LESS01", outcomeCode = "1501"),
         ),
@@ -294,7 +294,7 @@ class ImprisonmentStatusCalculatorTest {
       givenResultCodeMapping("4565", TRL)
       givenSeverities("MORE01" to 1, "MORE02" to 1, "LESS01" to 99)
       val sentencingData = LegacySentencingData(
-        offences = listOf(
+        unSentencedOffences = listOf(
           anOffence(offenceCode = "MORE01", outcomeCode = "UNMAPPED"),
           anOffence(offenceCode = "MORE02", outcomeCode = null),
           anOffence(offenceCode = "LESS01", outcomeCode = "4565"),
@@ -313,7 +313,7 @@ class ImprisonmentStatusCalculatorTest {
       // Given
       givenSeverities("MORE01" to 1, "LESS01" to 99)
       val sentencingData = LegacySentencingData(
-        offences = listOf(
+        unSentencedOffences = listOf(
           anOffence(offenceCode = "LESS01", outcomeCode = "UNMAPPED"),
           anOffence(offenceCode = "MORE01", outcomeCode = null),
         ),
@@ -332,7 +332,7 @@ class ImprisonmentStatusCalculatorTest {
       givenResultCodeMapping("4565", TRL)
       givenSeverities("LESS01" to 99, "MORE01" to 1, "MORE02" to 1)
       val sentencingData = LegacySentencingData(
-        offences = listOf(
+        unSentencedOffences = listOf(
           anOffence(offenceCode = "LESS01", outcomeCode = "4565"),
           anOffence(offenceCode = "MORE02", outcomeCode = "4565"),
           anOffence(offenceCode = "MORE01", outcomeCode = "4565"),
@@ -353,7 +353,7 @@ class ImprisonmentStatusCalculatorTest {
       givenResultCodeMapping("4565", TRL)
       givenSeverities("LESS01" to 99)
       val sentencingData = LegacySentencingData(
-        offences = listOf(
+        unSentencedOffences = listOf(
           anOffence(offenceCode = "SX56025-029N", outcomeCode = "4565"),
           anOffence(offenceCode = "LESS01", outcomeCode = "4565"),
         ),
@@ -373,7 +373,7 @@ class ImprisonmentStatusCalculatorTest {
     givenSeverities()
     val sentencingData = LegacySentencingData(
       sentences = listOf(aLegacySentence(offence = anOffence(offenceCode = "TH68010"))),
-      offences = listOf(anOffence(offenceCode = "TH68010"), anOffence(offenceCode = "SX56025-029N")),
+      unSentencedOffences = listOf(anOffence(offenceCode = "TH68010"), anOffence(offenceCode = "SX56025-029N")),
     )
 
     // When

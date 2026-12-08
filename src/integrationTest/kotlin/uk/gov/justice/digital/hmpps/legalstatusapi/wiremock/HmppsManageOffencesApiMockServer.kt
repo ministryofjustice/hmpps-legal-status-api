@@ -61,4 +61,16 @@ class HmppsManageOffencesApiMockServer : WireMockServer(WIREMOCK_PORT) {
         ),
     )
   }
+
+  fun stubGetOffenceSeverities(response: List<OffenceSeverityRating>) {
+    stubFor(
+      get(urlPathMatching("/offences/severity-ratings"))
+        .willReturn(
+          responseDefinition()
+            .withStatus(200)
+            .withHeader("Content-Type", "application/json")
+            .withBody(objectMapper.writeValueAsString(response)),
+        ),
+    )
+  }
 }

@@ -34,12 +34,12 @@ class ImprisonmentStatusCalculator(
 
   fun calculate(sentencingData: LegacySentencingData): ImprisonmentStatusCalculation {
     val severities = offenceSeverityProvider.getSeverities(
-      sentencingData.sentences.map { it.offence.offenceCode } + sentencingData.offences.map { it.offenceCode },
+      sentencingData.sentences.map { it.offence.offenceCode } + sentencingData.unSentencedOffences.map { it.offenceCode },
     )
 
     return (
       calculateFromSentences(sentencingData.sentences, severities)
-        ?: calculateFromChargeOutcomes(sentencingData.offences, severities)
+        ?: calculateFromChargeOutcomes(sentencingData.unSentencedOffences, severities)
       ).also {
       log.info { "Calculated Imprisonment Status [${it.imprisonmentStatus}] from [${it.calculatedFrom}] with main offence [${it.mainOffenceCode}]" }
     }

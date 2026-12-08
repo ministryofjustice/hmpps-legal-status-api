@@ -45,7 +45,7 @@ class SyncMigrationBulkCreateImprisonmentStatusesResponseAssert(actual: SyncMigr
   fun allIdMappings(consumer: Consumer<ImprisonmentStatusIdMappingAssert>): SyncMigrationBulkCreateImprisonmentStatusesResponseAssert {
     isNotNull
     with(actual!!) {
-      createdImprisonmentStatusIds.onEach {
+      createdImprisonmentStatusIds.forEach {
         consumer.accept(assertThat(it))
       }
     }

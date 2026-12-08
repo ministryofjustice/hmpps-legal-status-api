@@ -85,6 +85,8 @@ abstract class IntegrationTestBase {
 
   fun stubGetOffenceSeverities(offenceCodes: Set<String>, response: List<OffenceSeverityRating>) = hmppsManageOffencesApi.stubGetOffenceSeverities(offenceCodes, response)
 
+  fun stubGetOffenceSeverities(response: List<OffenceSeverityRating>) = hmppsManageOffencesApi.stubGetOffenceSeverities(response)
+
   companion object {
     private val postgres = PostgresContainer.instance
     private val localStackContainer = LocalStackContainer.instance

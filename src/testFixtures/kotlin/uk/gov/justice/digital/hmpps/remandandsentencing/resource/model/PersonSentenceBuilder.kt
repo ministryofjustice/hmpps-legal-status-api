@@ -7,6 +7,7 @@ fun aValidPersonSentence(
   sentenceUuid: UUID = aValidReference(),
   sentenceServeType: String = "CONCURRENT",
   hasRecall: Boolean = false,
+  latestRecallType: PersonSentence.LatestRecallType? = null,
   status: PersonSentence.Status = PersonSentence.Status.ACTIVE,
   periodLengths: List<PersonPeriodLength> = emptyList(),
   sentenceType: SentenceType? = aValidSentenceType(), // Used in calculation
@@ -15,6 +16,7 @@ fun aValidPersonSentence(
   sentenceUuid = sentenceUuid,
   sentenceServeType = sentenceServeType,
   hasRecall = hasRecall,
+  latestRecallType = latestRecallType,
   status = status,
   periodLengths = periodLengths,
   legacyData = legacyData,
