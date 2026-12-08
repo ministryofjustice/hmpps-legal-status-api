@@ -1,7 +1,7 @@
 {
   "jiraReference": "IS-120",
   "receptionDate": "2026-09-07",
-  "expectedStatus": "UNK_SENT",
+  "expectedStatus": "DISCONT",
   "rasData": {
     "personCharges": {
       "charges": [

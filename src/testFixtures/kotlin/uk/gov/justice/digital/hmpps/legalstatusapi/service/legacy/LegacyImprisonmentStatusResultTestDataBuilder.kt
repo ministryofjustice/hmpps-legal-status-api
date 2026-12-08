@@ -16,7 +16,7 @@ fun aLegacyImprisonmentStatusResult(
   chargesWindowStart: LocalDate? = LocalDate.parse("2025-01-21"),
   sentencingData: LegacySentencingData = LegacySentencingData(
     sentences = listOf(aLegacySentence(offence = anOffence(offenceCode = "TH68010"))),
-    offences = listOf(anOffence(offenceCode = "TH68010"), anOffence(offenceCode = "CJ88116", outcomeCode = "4565")),
+    unSentencedOffences = listOf(anOffence(offenceCode = "TH68010"), anOffence(offenceCode = "CJ88116", outcomeCode = "4565")),
   ),
   calculation: ImprisonmentStatusCalculation? = ImprisonmentStatusCalculation(ImprisonmentStatus.SENT03, "TH68010", CalculatedFrom.SENTENCE),
   rasData: String = """{"personCharges": {"charges": []}, "sentenceTypeDetails": {}}""",
