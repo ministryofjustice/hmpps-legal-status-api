@@ -288,4 +288,57 @@ class ImprisonmentStatusSyncServiceTest {
       assertThat(actual).hasCause(exception)
     }
   }
+
+  @Nested
+  inner class GetAllImprisonmentStatusesForPrisoner {
+    @Test
+    fun `should get Imprisonment Statuses`() {
+      // Given
+      val prisonNumber = randomValidPrisonNumber()
+      val createdAt = LocalDateTime.now().minusMinutes(1)
+      val updatedAt = createdAt
+
+      val imprisonmentStatusId1 = aValidReference()
+      val imprisonmentStatusId2 = aValidReference()
+      val offenderImprisonmentStatusEntities = listOf(
+        anOffenderImprisonmentStatusEntity(
+          id = imprisonmentStatusId1,
+          prisonNumber = prisonNumber,
+          comment = "A comment",
+          createdAt = createdAt,
+          createdBy = "AUSER",
+          updatedAt = updatedAt,
+          updatedBy = "AUSER",
+        ),
+        anOffenderImprisonmentStatusEntity(
+          id = imprisonmentStatusId2,
+          prisonNumber = prisonNumber,
+          comment = "A comment",
+          createdAt = createdAt,
+          createdBy = "AUSER",
+          updatedAt = updatedAt,
+          updatedBy = "AUSER",
+        ),
+      )
+      given(offenderImprisonmentStatusRepository.getAllByPrisonNumber(any()))
+        .willReturn(offenderImprisonmentStatusEntities)
+
+      // When
+      val actual = service.getAllImprisonmentStatusesForPrisoner(prisonNumber)
+
+      // Then
+      verify(offenderImprisonmentStatusRepository).getAllByPrisonNumber(prisonNumber)
+
+      assertThat(actual)
+        .hasNumberOfImprisonmentStatuses(2)
+        .imprisonmentStatus(1) {
+          it.isForPrisonNumber(prisonNumber)
+            .hasId(imprisonmentStatusId1)
+        }
+        .imprisonmentStatus(2) {
+          it.isForPrisonNumber(prisonNumber)
+            .hasId(imprisonmentStatusId2)
+        }
+    }
+  }
 }

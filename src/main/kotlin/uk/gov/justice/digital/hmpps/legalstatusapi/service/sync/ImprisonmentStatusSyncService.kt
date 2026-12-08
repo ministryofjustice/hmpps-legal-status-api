@@ -9,6 +9,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusIdMapping
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusesResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationBulkCreateImprisonmentStatusesResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationCreateImprisonmentStatusesRequest
@@ -98,4 +99,12 @@ class ImprisonmentStatusSyncService(
     log.error { "Error replacing Imprisonment Status records as part of sync migration for [$prisonNumber" }
     throw SyncMigrationBulkCreateException(e)
   }
+
+  /**
+   * Returns all DPS Imprisonment Status by the prisoner ID
+   */
+  fun getAllImprisonmentStatusesForPrisoner(prisonNumber: String): ImprisonmentStatusesResponse = ImprisonmentStatusesResponse(
+    imprisonmentStatuses = offenderImprisonmentStatusRepository.getAllByPrisonNumber(prisonNumber)
+      .map { it.toImprisonmentStatusResponse() },
+  )
 }
