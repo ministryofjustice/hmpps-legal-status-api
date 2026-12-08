@@ -123,4 +123,21 @@ class SyncMigrationGetImprisonmentStatusesTest : IntegrationTestBase() {
         it.isForPrisonNumber(prisonNumber)
       }
   }
+
+  @Test
+  fun `should return an empty list of Imprisonment Statuses given no statuses matching prison id`() {
+    // When
+    val response = webTestClient.get()
+      .uri(SYNC_MIGRATION_GET_IMPRISONMENT_STATUSES_URI_TEMPLATE, prisonNumber)
+      .headers(setAuthorisation(roles = listOf("ROLE_LEGAL_STATUS__SYNC__RW")))
+      .exchange()
+      .expectStatus()
+      .isOk
+      .returnResult<ImprisonmentStatusesResponse>()
+
+    // Then
+    val actual = response.responseBody.blockFirst()
+    assertThat(actual)
+      .hasNumberOfImprisonmentStatuses(0)
+  }
 }
