@@ -119,7 +119,7 @@ class ImprisonmentStatusComparisonServiceTest {
         chargesWindowStart = chargesWindowStart,
         sentencingData = LegacySentencingData(
           sentences = listOf(aLegacySentence(sentenceCategory = "UNKNOWN", sentenceCalcType = "UNKNOWN", offence = anOffence(offenceCode = "TH68010"))),
-          offences = listOf(anOffence(offenceCode = "TH68010"), anOffence(offenceCode = "CJ88116", outcomeCode = "1056")),
+          unSentencedOffences = listOf(anOffence(offenceCode = "TH68010"), anOffence(offenceCode = "CJ88116", outcomeCode = "1056")),
         ),
         calculation = ImprisonmentStatusCalculation(ImprisonmentStatus.UNKNOWN, "CJ88116", CalculatedFrom.CHARGE_OUTCOME),
         rasData = rasData,
@@ -314,7 +314,7 @@ class ImprisonmentStatusComparisonServiceTest {
         receptionDate = receptionDate,
         previousPeriodConcludedAt = previousPeriodConcludedAt,
         chargesWindowStart = chargesWindowStart,
-        sentencingData = LegacySentencingData(sentences = emptyList(), offences = emptyList()),
+        sentencingData = LegacySentencingData(sentences = emptyList(), unSentencedOffences = emptyList()),
         calculation = null,
         rasData = rasData,
         calculatedAt = dpsCalculatedAt,

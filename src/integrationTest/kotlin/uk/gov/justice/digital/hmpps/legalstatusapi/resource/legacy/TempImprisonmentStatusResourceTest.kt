@@ -46,7 +46,7 @@ class TempImprisonmentStatusResourceTest : IntegrationTestBase() {
     )
     val sentencingData = LegacySentencingData(
       sentences = listOf(aLegacySentence(sentenceCategory = "2003", sentenceCalcType = "ADIMP", offence = anOffence(offenceCode = "TH68010"))),
-      offences = listOf(
+      unSentencedOffences = listOf(
         anOffence(offenceCode = "TH68010", outcomeCode = "1002"),
         anOffence(offenceCode = "CJ88116", outcomeCode = "4565"),
       ),
@@ -71,7 +71,7 @@ class TempImprisonmentStatusResourceTest : IntegrationTestBase() {
       response = listOf(OffenceSeverityRating("CJ88116", "50"), OffenceSeverityRating("TH68010", "46")),
     )
     val sentencingData = LegacySentencingData(
-      offences = listOf(
+      unSentencedOffences = listOf(
         // 4565 maps to TRL (rank 560), 1501 maps to LR (rank 200)
         anOffence(offenceCode = "TH68010", outcomeCode = "4565"),
         anOffence(offenceCode = "CJ88116", outcomeCode = "1501"),
