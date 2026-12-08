@@ -288,4 +288,47 @@ class ImprisonmentStatusSyncServiceTest {
       assertThat(actual).hasCause(exception)
     }
   }
+
+  @Nested
+  inner class GetAllImprisonmentStatusesForPrisoner {
+    @Test
+    fun `should get Imprisonment Statuses`() {
+      // Given
+      val prisonNumber = randomValidPrisonNumber()
+      val createdAt = LocalDateTime.now().minusMinutes(1)
+      val updatedAt = createdAt
+
+      val offenderImprisonmentStatusEntities = listOf(
+        anOffenderImprisonmentStatusEntity(
+          id = aValidReference(),
+          prisonNumber = prisonNumber,
+          comment = "A comment",
+          createdAt = createdAt,
+          createdBy = "AUSER",
+          updatedAt = updatedAt,
+          updatedBy = "AUSER",
+        ),
+        anOffenderImprisonmentStatusEntity(
+          id = aValidReference(),
+          prisonNumber = prisonNumber,
+          comment = "A comment",
+          createdAt = createdAt,
+          createdBy = "AUSER",
+          updatedAt = updatedAt,
+          updatedBy = "AUSER",
+        ),
+      )
+      given(offenderImprisonmentStatusRepository.getAllByPrisonNumber(any()))
+        .willReturn(offenderImprisonmentStatusEntities)
+
+      // When
+      val actual = service.getAllImprisonmentStatusesForPrisoner(prisonNumber)
+
+      // Then
+      verify(offenderImprisonmentStatusRepository).getAllByPrisonNumber(prisonNumber)
+
+      assertThat(actual.imprisonmentStatuses)
+        .hasSize(2)
+    }
+  }
 }

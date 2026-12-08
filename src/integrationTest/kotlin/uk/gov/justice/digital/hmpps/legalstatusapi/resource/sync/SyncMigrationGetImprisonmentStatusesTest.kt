@@ -1,16 +1,29 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.resource.sync
 
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.web.reactive.server.returnResult
 import uk.gov.justice.digital.hmpps.legalstatusapi.IntegrationTestBase
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.anOffenderImprisonmentStatusEntity
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ErrorResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusesResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.assertThat
+import java.time.LocalDateTime
 
 class SyncMigrationGetImprisonmentStatusesTest : IntegrationTestBase() {
   private val prisonNumber = randomValidPrisonNumber()
+
+  @Autowired
+  private lateinit var offenderImprisonmentStatusRepository: OffenderImprisonmentStatusRepository
+
+  @BeforeEach
+  fun clearOffenderImprisonmentStatuses() {
+    offenderImprisonmentStatusRepository.deleteAll()
+  }
 
   @Test
   fun `should return unauthorized given no bearer token`() {
@@ -64,6 +77,36 @@ class SyncMigrationGetImprisonmentStatusesTest : IntegrationTestBase() {
 
   @Test
   fun `should return Imprisonment Statuses given bearer token with required role`() {
+    // Given
+    offenderImprisonmentStatusRepository.saveAllAndFlush(
+      listOf(
+        anOffenderImprisonmentStatusEntity(
+          prisonNumber = prisonNumber,
+        ).withHistoricAuditValues(
+          createdBy = "AUSER",
+          createdAt = LocalDateTime.now(),
+          updatedBy = "AUSER",
+          updatedAt = LocalDateTime.now(),
+        ),
+        anOffenderImprisonmentStatusEntity(
+          prisonNumber = prisonNumber,
+        ).withHistoricAuditValues(
+          createdBy = "AUSER",
+          createdAt = LocalDateTime.now(),
+          updatedBy = "AUSER",
+          updatedAt = LocalDateTime.now(),
+        ),
+        anOffenderImprisonmentStatusEntity(
+          prisonNumber = "different",
+        ).withHistoricAuditValues(
+          createdBy = "AUSER",
+          createdAt = LocalDateTime.now(),
+          updatedBy = "AUSER",
+          updatedAt = LocalDateTime.now(),
+        ),
+      ),
+    )
+
     // When
     val response = webTestClient.get()
       .uri(SYNC_MIGRATION_GET_IMPRISONMENT_STATUSES_URI_TEMPLATE, prisonNumber)
