@@ -1,0 +1,55 @@
+package uk.gov.justice.digital.hmpps.legalstatusapi.messaging
+
+import mu.KotlinLogging
+import org.springframework.stereotype.Component
+import software.amazon.awssdk.services.sns.model.PublishRequest
+import tools.jackson.databind.json.JsonMapper
+import uk.gov.justice.hmpps.sqs.HmppsQueueService
+import uk.gov.justice.hmpps.sqs.HmppsTopic
+import uk.gov.justice.hmpps.sqs.eventTypeMessageAttributes
+import java.time.Clock
+import java.time.Instant
+
+private val log = KotlinLogging.logger {}
+
+@Component
+class EventPublisher(
+  private val hmppsQueueService: HmppsQueueService,
+  private val jsonMapper: JsonMapper,
+  private val clock: Clock,
+) {
+  private val eventTopic by lazy { hmppsQueueService.findByTopicId("domainevents") as HmppsTopic }
+
+  private fun createAndPublishEvent(
+    prisonNumber: String,
+    occurredAt: Instant,
+    eventType: EventType,
+    description: String,
+    detailUrl: String,
+    additionalInformation: AdditionalInformation,
+    version: Int = 1,
+  ) {
+    val event = HmppsDomainEvent(
+      version = version,
+      eventType = eventType,
+      description = description,
+      detailUrl = detailUrl,
+      occurredAt = occurredAt,
+      personReference = PersonReference(identifiers = listOf(Identifier("NOMS", prisonNumber))),
+      additionalInformation = jsonMapper.writeValueAsString(additionalInformation),
+    )
+    publishEvent(event)
+  }
+
+  private fun publishEvent(event: HmppsDomainEvent) {
+    log.info("Publishing event of type ${event.eventType} for person reference ${event.personReference.identifiers}")
+    eventTopic.snsClient.publish(
+      PublishRequest.builder()
+        .topicArn(eventTopic.arn)
+        .message(jsonMapper.writeValueAsString(event))
+        .eventTypeMessageAttributes(event.eventType.toString())
+        .build()
+        .also { log.info("Published event $event to outbound topic") },
+    ).get()
+  }
+}

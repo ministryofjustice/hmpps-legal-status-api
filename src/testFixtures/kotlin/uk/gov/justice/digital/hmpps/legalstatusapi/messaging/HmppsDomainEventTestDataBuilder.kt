@@ -16,7 +16,8 @@ fun aHmppsDomainEvent(
   eventType: EventType = IMPRISONMENT_STATUS_CHANGED,
   occurredAt: Instant = Instant.now().minusSeconds(10),
   description: String = "A prisoner's imprisonment status has been changed",
-  version: String = "1.0",
+  detailUrl: String = "https://localhost/$prisonNumber",
+  version: Int = 1,
   additionalInformation: AdditionalInformation =
     when (eventType) {
       IMPRISONMENT_STATUS_CHANGED -> aValidImprisonmentStatusChangedAdditionalInformation()
@@ -25,6 +26,7 @@ fun aHmppsDomainEvent(
 ): HmppsDomainEvent = HmppsDomainEvent(
   eventType = eventType,
   personReference = PersonReference(listOf(Identifier("NOMS", prisonNumber))),
+  detailUrl = detailUrl,
   occurredAt = occurredAt,
   description = description,
   version = version,
