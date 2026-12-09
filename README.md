@@ -171,6 +171,31 @@ The runtime as provided by the `Dockerfile` is explicitly and intentionally set 
 In short: the database is read and written as UK local time, consistently, with conversion happening only at the inbound 
 boundary where external data carries an offset.
 
+### Asynchronous messaging
+
+The service consumes events from other services, and emits events for other services to consume if they wish.
+
+### Messages consumed
+
+The service consumes HMPPS Domain Events from other services, through a subscription to it's domain events queue (managed
+by the namespace definitions in Cloud Platform). The domain event types that it consumes are:
+
+| Event type | Source system | Reason |
+|-------------------|-----------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| sentence.inserted | Remand And Sentencing | Emitted by RaS when prisoner charge data has changed, used to trigger the recalculation of Imprisonment Status for the prisoner |
+| sentence.deleted | Remand And Sentencing | Emitted by RaS when prisoner charge data has changed, used to trigger the recalculation of Imprisonment Status for the prisoner |
+| sentence.updated | Remand And Sentencing | Emitted by RaS when prisoner charge data has changed, used to trigger the recalculation of Imprisonment Status for the prisoner |
+| charge.inserted | Remand And Sentencing | Emitted by RaS when prisoner charge data has changed, used to trigger the recalculation of Imprisonment Status for the prisoner |
+| charge.deleted | Remand And Sentencing | Emitted by RaS when prisoner charge data has changed, used to trigger the recalculation of Imprisonment Status for the prisoner |
+| charge.updated | Remand And Sentencing | Emitted by RaS when prisoner charge data has changed, used to trigger the recalculation of Imprisonment Status for the prisoner |
+
+### Messages emitted
+
+The service emits the following HMPPS Domain Events:
+
+| Event type | Reason |
+|------------|--------|
+
 ### Environment variables
 
 The following environment variables are required in order for the app to start:

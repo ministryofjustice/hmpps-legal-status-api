@@ -12,10 +12,11 @@ import java.time.Instant
 data class HmppsDomainEvent(
   val eventType: EventType,
   val personReference: PersonReference,
+  val detailUrl: String?,
   @param:JsonDeserialize(using = RawJsonDeserializer::class) val additionalInformation: String,
   val occurredAt: Instant,
   val description: String,
-  val version: String,
+  val version: Int,
 ) {
   fun prisonNumber(): String? = personReference.identifiers.firstOrNull { it.type == "NOMS" }?.value
 }

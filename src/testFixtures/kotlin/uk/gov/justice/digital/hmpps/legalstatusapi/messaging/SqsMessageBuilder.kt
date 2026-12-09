@@ -15,9 +15,10 @@ import java.util.UUID
 fun aValidHmppsDomainEventsSqsMessage(
   prisonNumber: String = randomValidPrisonNumber(),
   eventType: EventType = IMPRISONMENT_STATUS_CHANGED,
+  detailUrl: String = "https://localhost/$prisonNumber",
   occurredAt: Instant = Instant.now().minusSeconds(10),
   description: String = "A prisoner's imprisonment status has been changed",
-  version: String = "1.0",
+  version: Int = 1,
   bookingId: Long? = null,
   additionalInformation: AdditionalInformation =
     when (eventType) {
@@ -29,10 +30,11 @@ fun aValidHmppsDomainEventsSqsMessage(
   message = """
         {
           "eventType": "${eventType.eventType}",
+          "detailUrl": "$detailUrl",
           "personReference": { "identifiers": [ { "type": "NOMS", "value": "$prisonNumber" } ] },
           "occurredAt": "$occurredAt",
           "description": "$description",
-          "version": "$version",
+          "version": $version,
           "additionalInformation": ${jacksonObjectMapper().writeValueAsString(additionalInformation)}
         }        
   """.trimIndent(),
