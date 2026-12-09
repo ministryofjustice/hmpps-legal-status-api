@@ -16,7 +16,7 @@ fun aHmppsDomainEvent(
   eventType: EventType = IMPRISONMENT_STATUS_CHANGED,
   occurredAt: Instant = Instant.now().minusSeconds(10),
   description: String = "A prisoner's imprisonment status has been changed",
-  detailUrl: String = "https://localhost/$prisonNumber",
+  detailUrl: String? = "https://localhost/$prisonNumber",
   version: Int = 1,
   additionalInformation: AdditionalInformation =
     when (eventType) {

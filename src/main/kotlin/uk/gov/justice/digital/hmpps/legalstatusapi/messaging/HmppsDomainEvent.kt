@@ -12,7 +12,7 @@ import java.time.Instant
 data class HmppsDomainEvent(
   val eventType: EventType,
   val personReference: PersonReference,
-  val detailUrl: String,
+  val detailUrl: String?,
   @param:JsonDeserialize(using = RawJsonDeserializer::class) val additionalInformation: String,
   val occurredAt: Instant,
   val description: String,
