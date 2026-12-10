@@ -108,5 +108,7 @@ abstract class IntegrationTestBase {
     const val SYNC_DELETE_IMPRISONMENT_STATUS_URI_TEMPLATE = "/sync/imprisonment-status/{imprisonmentStatusId}"
     const val SYNC_MIGRATION_GET_IMPRISONMENT_STATUSES_URI_TEMPLATE = "/sync/migration/{prisonNumber}"
     const val SYNC_MIGRATION_CREATE_IMPRISONMENT_STATUSES_URI_TEMPLATE = "/sync/migration/{prisonNumber}"
+
+    const val IMPRISONMENT_STATUS_GET_URI_TEMPLATE = "/imprisonment-status/{imprisonmentStatusId}"
   }
 }
