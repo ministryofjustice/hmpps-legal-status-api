@@ -13,6 +13,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.given
+import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.dao.OptimisticLockingFailureException
@@ -29,10 +30,12 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncMigrationImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncMigrationImprisonmentStatusesRequest
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncUpdateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.assertThat
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.ImprisonmentStatusEntityNotFoundException
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.SyncMigrationBulkCreateException
 import java.time.LocalDateTime
+import java.util.Optional
 import java.util.UUID
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem as ApiSourceSystem
 
@@ -174,6 +177,100 @@ class ImprisonmentStatusSyncServiceTest {
       // Then
       verify(offenderImprisonmentStatusRepository).getReferenceById(id)
       assertThat(actual.id).isEqualTo(id)
+    }
+  }
+
+  @Nested
+  inner class UpdateImprisonmentStatus {
+    @Test
+    fun `should replace existing entity with the request values and return the mapped saved entity`() {
+      // Given
+      val id = aValidReference()
+      val existing = anOffenderImprisonmentStatusEntity(
+        id = id,
+        prisonNumber = "A1234BC",
+        prisonId = "BXI",
+        imprisonmentStatus = "RX",
+        source = SourceSystem.DPS,
+        comment = "Old comment",
+        createdAt = LocalDateTime.parse("2026-01-10T09:30:00"),
+        createdBy = "OLD_CREATOR",
+        updatedAt = LocalDateTime.parse("2026-01-11T10:45:00"),
+        updatedBy = "OLD_UPDATER",
+      )
+      given(offenderImprisonmentStatusRepository.findById(id)).willReturn(Optional.of(existing))
+      given(offenderImprisonmentStatusRepository.save(any<OffenderImprisonmentStatusEntity>())).willAnswer { it.arguments[0] }
+
+      val request = aSyncUpdateImprisonmentStatusRequest(
+        prisonNumber = "B5678CD",
+        prisonId = "MDI",
+        status = "SENT03",
+        comment = "New comment",
+        createdBy = "CREATOR",
+        createdAt = LocalDateTime.parse("2026-07-15T09:30:00"),
+        updatedBy = "UPDATER",
+        updatedAt = LocalDateTime.parse("2026-07-16T10:45:00"),
+      )
+
+      // When
+      val actual = service.updateImprisonmentStatus(id, request)
+
+      // Then
+      val captor = argumentCaptor<OffenderImprisonmentStatusEntity>()
+      verify(offenderImprisonmentStatusRepository).save(captor.capture())
+      assertThat(captor.firstValue.id).isEqualTo(id)
+      assertThat(captor.firstValue)
+        .isForPrisonNumber("B5678CD")
+        .hasPrisonId("MDI")
+        .hasImprisonmentStatus("SENT03")
+        .hasSource(SourceSystem.DPS)
+        .hasComment("New comment")
+        .wasCreatedBy("CREATOR")
+        .wasCreatedAt(LocalDateTime.parse("2026-07-15T09:30:00"))
+        .wasUpdatedBy("UPDATER")
+        .wasUpdatedAt(LocalDateTime.parse("2026-07-16T10:45:00"))
+
+      assertThat(actual)
+        .hasId(id)
+        .isForPrisonNumber("B5678CD")
+        .hasPrisonId("MDI")
+        .hasStatus("SENT03")
+        .hasSource(ApiSourceSystem.DPS)
+        .hasComment("New comment")
+        .wasCreatedBy("CREATOR")
+        .wasCreatedAt(LocalDateTime.parse("2026-07-15T09:30:00"))
+        .wasUpdatedBy("UPDATER")
+        .wasUpdatedAt(LocalDateTime.parse("2026-07-16T10:45:00"))
+    }
+
+    @Test
+    fun `should not update Imprisonment Status given it doesnt exist`() {
+      // Given
+      val id = aValidReference()
+      given(offenderImprisonmentStatusRepository.findById(id)).willReturn(Optional.empty())
+
+      // When
+      val actual = catchThrowableOfType(ImprisonmentStatusEntityNotFoundException::class.java, {
+        service.updateImprisonmentStatus(id, aSyncUpdateImprisonmentStatusRequest())
+      })
+
+      // Then
+      assertThat(actual.id).isEqualTo(id)
+      verify(offenderImprisonmentStatusRepository, never()).save(any<OffenderImprisonmentStatusEntity>())
+    }
+
+    @Test
+    fun `should rethrow DataIntegrityViolationException and not treat it as not found`() {
+      // Given
+      val id = aValidReference()
+      given(offenderImprisonmentStatusRepository.findById(id))
+        .willReturn(Optional.of(anOffenderImprisonmentStatusEntity(id = id)))
+      given(offenderImprisonmentStatusRepository.save(any<OffenderImprisonmentStatusEntity>()))
+        .willThrow(DataIntegrityViolationException("FK violation"))
+
+      // When / Then
+      assertThatThrownBy { service.updateImprisonmentStatus(id, aSyncUpdateImprisonmentStatusRequest()) }
+        .isInstanceOf(DataIntegrityViolationException::class.java)
     }
   }
 

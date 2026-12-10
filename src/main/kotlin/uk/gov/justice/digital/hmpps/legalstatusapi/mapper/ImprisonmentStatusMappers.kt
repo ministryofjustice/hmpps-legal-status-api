@@ -4,6 +4,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.OffenderI
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationCreateImprisonmentStatusRequest
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncUpdateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem as EntitySourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem as ApiSourceSystem
 
@@ -43,6 +44,26 @@ fun SyncMigrationCreateImprisonmentStatusRequest.toEntity(prisonNumber: String):
   createdBy = createdBy,
   updatedAt = updatedAt,
   updatedBy = updatedBy,
+)
+
+/**
+ * Replaces the values of an existing entity with the values of a sync update request from NOMIS.
+ *
+ * "Update" means "replace": all fields come from the request, and a null comment clears the stored comment. The id and
+ * the source do not change, because the source is the system that originally created the record. The audit values from
+ * the request are historic values, so Spring Data auditing does not replace them. The date-times are UK local time and
+ * are copied as they are.
+ */
+fun OffenderImprisonmentStatusEntity.replaceWith(request: SyncUpdateImprisonmentStatusRequest): OffenderImprisonmentStatusEntity = apply {
+  prisonNumber = request.prisonNumber
+  prisonId = request.prisonId
+  imprisonmentStatus = request.status
+  comment = request.comment
+}.withHistoricAuditValues(
+  createdAt = request.createdAt,
+  createdBy = request.createdBy,
+  updatedAt = request.updatedAt,
+  updatedBy = request.updatedBy,
 )
 
 /**
