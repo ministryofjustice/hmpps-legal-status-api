@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.service.sync
 
+import jakarta.persistence.EntityNotFoundException
 import mu.KotlinLogging
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
@@ -52,7 +53,7 @@ class ImprisonmentStatusSyncService(
   @Transactional
   fun getImprisonmentStatus(id: UUID): ImprisonmentStatusResponse = try {
     offenderImprisonmentStatusRepository.getReferenceById(id).toImprisonmentStatusResponse()
-  } catch (_: Exception) {
+  } catch (_: EntityNotFoundException) {
     throw ImprisonmentStatusEntityNotFoundException(id)
   }
 
