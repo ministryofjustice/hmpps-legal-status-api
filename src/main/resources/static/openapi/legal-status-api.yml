@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Legal Status API
-  version: '0.0.9'
+  version: '0.0.10'
   summary: Legal Status API
   description: | 
     REST API documentation for the HMPPS Legal Status service.
@@ -68,11 +68,11 @@ paths:
           - `ROLE_LEGAL_STATUS__SYNC__RO` (Read-Only)
           - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
       tags:
-        - Imprisonment-Status
+        - Imprisonment Status
       operationId: imprisonmentStatus-get
       responses:
         '200':
-          $ref: '#/components/responses/SyncGetImprisonmentStatus'
+          $ref: '#/components/responses/GetImprisonmentStatus'
           description: The requested Imprisonment Status
         '400':
           $ref: '#/components/responses/400Error'
@@ -574,6 +574,13 @@ components:
             status: 500
             userMessage: 'Error creating record'
             developerMessage: 'SomeException: 0000000000000000'
+
+    GetImprisonmentStatus:
+      description: Response body representing the single Imprisonment Status that has been requested.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ImprisonmentStatusResponse'
 
     SyncCreateImprisonmentStatus:
       description: Response body representing the single Imprisonment Status that has been created by the Sync process.
