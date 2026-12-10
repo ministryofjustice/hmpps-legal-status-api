@@ -11,6 +11,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertTha
 import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncMigrationImprisonmentStatusRequest
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncUpdateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.assertThat
 import java.time.LocalDateTime
 import java.util.UUID
@@ -242,6 +243,95 @@ class ImprisonmentStatusMappersTest {
         .wasCreatedAt(LocalDateTime.parse("2026-01-10T09:30:00"))
         .wasUpdatedBy("UPDATER")
         .wasUpdatedAt(LocalDateTime.parse("2026-01-11T10:45:00"))
+    }
+  }
+
+  @Nested
+  inner class ReplaceEntityWithSyncUpdateImprisonmentStatusRequest {
+    @Test
+    fun `should replace all fields from the request and keep the id and source`() {
+      // Given
+      val id = UUID.randomUUID()
+      val entity = anOffenderImprisonmentStatusEntity(
+        id = id,
+        prisonNumber = "A1234BC",
+        prisonId = "BXI",
+        imprisonmentStatus = "RX",
+        source = SourceSystem.DPS,
+        comment = "Old comment",
+        createdAt = LocalDateTime.parse("2026-01-10T09:30:00"),
+        createdBy = "OLD_CREATOR",
+        updatedAt = LocalDateTime.parse("2026-01-11T10:45:00"),
+        updatedBy = "OLD_UPDATER",
+      )
+      // Summer dates, so a zone conversion to UTC would change the hour
+      val request = aSyncUpdateImprisonmentStatusRequest(
+        prisonNumber = "B5678CD",
+        prisonId = "MDI",
+        status = "SENT03",
+        comment = "New comment",
+        createdBy = "CREATOR",
+        createdAt = LocalDateTime.parse("2026-07-15T09:30:00"),
+        updatedBy = "UPDATER",
+        updatedAt = LocalDateTime.parse("2026-07-16T10:45:00"),
+      )
+
+      // When
+      val actual = entity.replaceWith(request)
+
+      // Then
+      assertThatObject(actual).isSameAs(entity)
+      assertThatObject(actual.id).isEqualTo(id)
+      assertThat(actual)
+        .isForPrisonNumber("B5678CD")
+        .hasPrisonId("MDI")
+        .hasImprisonmentStatus("SENT03")
+        .hasSource(SourceSystem.DPS)
+        .hasComment("New comment")
+        .wasCreatedBy("CREATOR")
+        .wasCreatedAt(LocalDateTime.parse("2026-07-15T09:30:00"))
+        .wasUpdatedBy("UPDATER")
+        .wasUpdatedAt(LocalDateTime.parse("2026-07-16T10:45:00"))
+    }
+
+    @Test
+    fun `should clear the comment given request has no comment`() {
+      // Given
+      val entity = anOffenderImprisonmentStatusEntity(comment = "Old comment")
+      val request = aSyncUpdateImprisonmentStatusRequest(comment = null)
+
+      // When
+      val actual = entity.replaceWith(request)
+
+      // Then
+      assertThat(actual).hasNoComment()
+    }
+
+    @Test
+    fun `should keep the request audit values after Spring Data auditing has set them on update`() {
+      // Given
+      val entity = anOffenderImprisonmentStatusEntity().replaceWith(
+        aSyncUpdateImprisonmentStatusRequest(
+          createdBy = "CREATOR",
+          createdAt = LocalDateTime.parse("2026-07-15T09:30:00"),
+          updatedBy = "UPDATER",
+          updatedAt = LocalDateTime.parse("2026-07-16T10:45:00"),
+        ),
+      )
+
+      // Simulate AuditingEntityListener, which runs before the entity's own @PreUpdate callback
+      entity.updatedAt = LocalDateTime.parse("2030-01-01T00:00:00")
+      entity.updatedBy = "SPRING_AUDITOR"
+
+      // When
+      entity.applyHistoricAuditValues()
+
+      // Then
+      assertThat(entity)
+        .wasCreatedBy("CREATOR")
+        .wasCreatedAt(LocalDateTime.parse("2026-07-15T09:30:00"))
+        .wasUpdatedBy("UPDATER")
+        .wasUpdatedAt(LocalDateTime.parse("2026-07-16T10:45:00"))
     }
   }
 }

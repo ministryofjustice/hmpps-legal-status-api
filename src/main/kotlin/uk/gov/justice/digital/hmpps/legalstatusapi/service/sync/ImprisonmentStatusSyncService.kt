@@ -1,10 +1,12 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.service.sync
 
 import mu.KotlinLogging
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionTemplate
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
+import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.replaceWith
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusIdMapping
@@ -13,6 +15,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentSt
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationBulkCreateImprisonmentStatusesResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationCreateImprisonmentStatusesRequest
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncUpdateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.ImprisonmentStatusEntityNotFoundException
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.SyncMigrationBulkCreateException
 import java.util.UUID
@@ -51,6 +54,24 @@ class ImprisonmentStatusSyncService(
     offenderImprisonmentStatusRepository.getReferenceById(id).toImprisonmentStatusResponse()
   } catch (_: Exception) {
     throw ImprisonmentStatusEntityNotFoundException(id)
+  }
+
+  /**
+   * Replaces a DPS Imprisonment Status with the values from NOMIS and returns the updated record.
+   *
+   * Only a missing record gives [ImprisonmentStatusEntityNotFoundException]. Other exceptions go to the caller as they
+   * are. For example, an unknown status value fails on the foreign key to IMPRISONMENT_STATUS with a
+   * DataIntegrityViolationException, which must not look like "not found".
+   *
+   * @throws ImprisonmentStatusEntityNotFoundException if the entity is not found
+   */
+  @Transactional
+  fun updateImprisonmentStatus(id: UUID, request: SyncUpdateImprisonmentStatusRequest): ImprisonmentStatusResponse {
+    val existing = offenderImprisonmentStatusRepository.findByIdOrNull(id)
+      ?: throw ImprisonmentStatusEntityNotFoundException(id)
+    val saved = offenderImprisonmentStatusRepository.save(existing.replaceWith(request))
+    log.info { "Updated Imprisonment Status [${saved.id}] from sync for prisoner [${saved.prisonNumber}]" }
+    return saved.toImprisonmentStatusResponse()
   }
 
   /**

@@ -16,11 +16,9 @@ import org.springframework.web.bind.annotation.RestController
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.HAS_SYNC_RO
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.HAS_SYNC_RW
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
-import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncUpdateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.sync.ImprisonmentStatusSyncService
-import java.time.LocalDateTime
 import java.util.UUID
 
 @RestController
@@ -43,22 +41,7 @@ class ImprisonmentStatusSyncResource(
   fun syncUpdateImprisonmentStatus(
     @PathVariable imprisonmentStatusId: UUID,
     @Valid @RequestBody requestBody: SyncUpdateImprisonmentStatusRequest,
-  ): ImprisonmentStatusResponse {
-    // TODO - replace with real implementation: update the Imprisonment Status, and return 404 if it is not found
-    val now = LocalDateTime.now()
-    return ImprisonmentStatusResponse(
-      id = imprisonmentStatusId,
-      prisonNumber = "A1234BC",
-      prisonId = "BXI",
-      status = "SENT03",
-      source = SourceSystem.DPS,
-      comment = "A comment",
-      createdBy = "AUSER",
-      createdAt = now,
-      updatedBy = "AUSER",
-      updatedAt = now,
-    )
-  }
+  ): ImprisonmentStatusResponse = imprisonmentStatusSyncService.updateImprisonmentStatus(imprisonmentStatusId, requestBody)
 
   @DeleteMapping("/{imprisonmentStatusId}")
   @PreAuthorize(HAS_SYNC_RW)
