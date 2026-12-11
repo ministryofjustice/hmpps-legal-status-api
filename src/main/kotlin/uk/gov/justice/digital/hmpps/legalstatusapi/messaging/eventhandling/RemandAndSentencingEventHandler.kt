@@ -3,12 +3,6 @@ package uk.gov.justice.digital.hmpps.legalstatusapi.messaging.eventhandling
 import mu.KotlinLogging
 import org.springframework.dao.DataAccessException
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.CHARGE_DELETED
-import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.CHARGE_INSERTED
-import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.CHARGE_UPDATED
-import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_DELETED
-import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_INSERTED
-import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_UPDATED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.HmppsDomainEvent
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy.ImprisonmentStatusComparisonService
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy.RecentImprisonmentStatusExistsException
@@ -16,11 +10,18 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy.RecentImprison
 private val log = KotlinLogging.logger {}
 
 /**
- * Handles [SENTENCE_INSERTED], [SENTENCE_DELETED], [SENTENCE_UPDATED], [CHARGE_INSERTED], [CHARGE_DELETED],
- * [CHARGE_UPDATED], raised when RaS marks any change in Sentences or Charges.
+ * Handles Remand And Sentencing events:
+ *  - SENTENCE_INSERTED
+ *  - SENTENCE_DELETED
+ *  - SENTENCE_UPDATED
+ *  - CHARGE_INSERTED
+ *  - CHARGE_DELETED
+ *  - CHARGE_UPDATED
+ *  - COURT_CASE_UPDATED
+ * raised when RaS makes a change to a Court Case, Sentence or Charge.
  */
 @Component
-class SentenceOrChargeEventHandler(
+class RemandAndSentencingEventHandler(
   private val imprisonmentStatusComparisonService: ImprisonmentStatusComparisonService,
 ) : HmppsDomainEventHandler {
 

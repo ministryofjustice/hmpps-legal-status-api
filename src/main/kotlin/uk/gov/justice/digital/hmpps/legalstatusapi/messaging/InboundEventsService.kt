@@ -5,13 +5,14 @@ import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.CHARGE_DELETED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.CHARGE_INSERTED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.CHARGE_UPDATED
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.COURT_CASE_UPDATED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.IMPRISONMENT_STATUS_CHANGED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_DELETED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_INSERTED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_UPDATED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.eventhandling.HmppsDomainEventHandler
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.eventhandling.ImprisonmentStatusChangedEventHandler
-import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.eventhandling.SentenceOrChargeEventHandler
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.eventhandling.RemandAndSentencingEventHandler
 
 private val log = KotlinLogging.logger {}
 
@@ -21,7 +22,7 @@ private val log = KotlinLogging.logger {}
 @Service
 class InboundEventsService(
   private val imprisonmentStatusChangedEventHandler: ImprisonmentStatusChangedEventHandler,
-  private val sentenceOrChargeEventHandler: SentenceOrChargeEventHandler,
+  private val remandAndSentencingEventHandler: RemandAndSentencingEventHandler,
 ) {
 
   fun process(domainEvent: HmppsDomainEvent) = with(domainEvent) {
@@ -32,8 +33,11 @@ class InboundEventsService(
         imprisonmentStatusChangedEventHandler.handle(domainEvent)
       }
 
-      SENTENCE_INSERTED, SENTENCE_DELETED, SENTENCE_UPDATED, CHARGE_INSERTED, CHARGE_DELETED, CHARGE_UPDATED -> {
-        sentenceOrChargeEventHandler.handle(domainEvent)
+      SENTENCE_INSERTED, SENTENCE_DELETED, SENTENCE_UPDATED,
+      CHARGE_INSERTED, CHARGE_DELETED, CHARGE_UPDATED,
+      COURT_CASE_UPDATED,
+      -> {
+        remandAndSentencingEventHandler.handle(domainEvent)
       }
     }
   }

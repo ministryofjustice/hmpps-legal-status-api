@@ -4,6 +4,8 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowableOfType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
@@ -21,22 +23,31 @@ import java.time.Instant
 import java.time.LocalDateTime
 
 @ExtendWith(MockitoExtension::class)
-class SentenceOrChargeEventHandlerTest {
+class RemandAndSentencingEventHandlerTest {
 
   @InjectMocks
-  private lateinit var handler: SentenceOrChargeEventHandler
+  private lateinit var handler: RemandAndSentencingEventHandler
 
   @Mock
   private lateinit var imprisonmentStatusComparisonService: ImprisonmentStatusComparisonService
 
-  @Test
-  fun `should handle event`() {
+  @ParameterizedTest
+  @CsvSource(
+    "CHARGE_DELETED",
+    "CHARGE_INSERTED",
+    "CHARGE_UPDATED",
+    "SENTENCE_DELETED",
+    "SENTENCE_INSERTED",
+    "SENTENCE_UPDATED",
+    "COURT_CASE_UPDATED",
+  )
+  fun `should handle event`(eventType: EventType) {
     // Given
     val prisonNumber = randomValidPrisonNumber()
     val occurredAt = Instant.now()
 
     val domainEvent = aHmppsDomainEvent(
-      eventType = EventType.CHARGE_DELETED,
+      eventType = eventType,
       prisonNumber = prisonNumber,
       occurredAt = occurredAt,
     )

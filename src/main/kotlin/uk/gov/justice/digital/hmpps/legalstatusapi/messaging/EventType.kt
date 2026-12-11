@@ -13,4 +13,5 @@ enum class EventType(@JsonValue val eventType: String) {
   CHARGE_INSERTED("charge.inserted"),
   CHARGE_DELETED("charge.deleted"),
   CHARGE_UPDATED("charge.updated"),
+  COURT_CASE_UPDATED("court-case.updated"),
 }

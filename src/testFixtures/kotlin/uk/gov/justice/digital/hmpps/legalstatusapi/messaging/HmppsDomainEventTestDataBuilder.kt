@@ -4,6 +4,7 @@ import tools.jackson.module.kotlin.jacksonObjectMapper
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.CHARGE_DELETED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.CHARGE_INSERTED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.CHARGE_UPDATED
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.COURT_CASE_UPDATED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.IMPRISONMENT_STATUS_CHANGED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_DELETED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_INSERTED
@@ -21,7 +22,9 @@ fun aHmppsDomainEvent(
   additionalInformation: AdditionalInformation =
     when (eventType) {
       IMPRISONMENT_STATUS_CHANGED -> aValidImprisonmentStatusChangedAdditionalInformation()
-      SENTENCE_INSERTED, SENTENCE_DELETED, SENTENCE_UPDATED, CHARGE_INSERTED, CHARGE_DELETED, CHARGE_UPDATED -> aValidSentenceAdditionalInformation()
+      SENTENCE_INSERTED, SENTENCE_DELETED, SENTENCE_UPDATED -> aValidSentenceAdditionalInformation()
+      CHARGE_INSERTED, CHARGE_DELETED, CHARGE_UPDATED -> aValidChargeAdditionalInformation()
+      COURT_CASE_UPDATED -> aValidCourtCaseAdditionalInformation()
     },
 ): HmppsDomainEvent = HmppsDomainEvent(
   eventType = eventType,
