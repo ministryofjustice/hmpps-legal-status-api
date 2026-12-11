@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.service.sync
 
 import jakarta.persistence.EntityNotFoundException
+import jakarta.validation.ValidationException
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.assertj.core.api.Assertions.catchThrowableOfType
@@ -25,6 +26,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.OffenderI
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.anOffenderImprisonmentStatusEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertThat
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.legacy.ImprisonmentStatusRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncCreateImprisonmentStatusRequest
@@ -43,16 +45,20 @@ class ImprisonmentStatusSyncServiceTest {
 
   private val offenderImprisonmentStatusRepository: OffenderImprisonmentStatusRepository = mock()
 
+  private val imprisonmentStatusRepository: ImprisonmentStatusRepository = mock()
+
   private val transactionManager: PlatformTransactionManager = mock()
 
   private val service = ImprisonmentStatusSyncService(
     offenderImprisonmentStatusRepository,
+    imprisonmentStatusRepository,
     TransactionTemplate(transactionManager),
   )
 
   @BeforeEach
   fun setUp() {
     given(transactionManager.getTransaction(anyOrNull())).willReturn(SimpleTransactionStatus())
+    given(imprisonmentStatusRepository.existsById(any())).willReturn(true)
   }
 
   @Nested
@@ -104,6 +110,18 @@ class ImprisonmentStatusSyncServiceTest {
         .wasCreatedAt(LocalDateTime.parse("2026-01-10T09:30:00"))
         .wasUpdatedBy("UPDATER")
         .wasUpdatedAt(LocalDateTime.parse("2026-01-11T10:45:00"))
+    }
+
+    @Test
+    fun `should throw ValidationException and save nothing given unknown Imprisonment Status value`() {
+      // Given
+      given(imprisonmentStatusRepository.existsById("NOT_A_STATUS")).willReturn(false)
+
+      // When / Then
+      assertThatThrownBy { service.createImprisonmentStatus(aSyncCreateImprisonmentStatusRequest(status = "NOT_A_STATUS")) }
+        .isInstanceOf(ValidationException::class.java)
+        .hasMessage("Unknown Imprisonment Status [NOT_A_STATUS]")
+      verify(offenderImprisonmentStatusRepository, never()).save(any<OffenderImprisonmentStatusEntity>())
     }
 
     @Test
@@ -256,6 +274,21 @@ class ImprisonmentStatusSyncServiceTest {
 
       // Then
       assertThat(actual.id).isEqualTo(id)
+      verify(offenderImprisonmentStatusRepository, never()).save(any<OffenderImprisonmentStatusEntity>())
+    }
+
+    @Test
+    fun `should throw ValidationException and update nothing given unknown Imprisonment Status value`() {
+      // Given
+      val id = aValidReference()
+      given(imprisonmentStatusRepository.existsById("NOT_A_STATUS")).willReturn(false)
+
+      // When / Then
+      assertThatThrownBy {
+        service.updateImprisonmentStatus(id, aSyncUpdateImprisonmentStatusRequest(status = "NOT_A_STATUS"))
+      }
+        .isInstanceOf(ValidationException::class.java)
+        .hasMessage("Unknown Imprisonment Status [NOT_A_STATUS]")
       verify(offenderImprisonmentStatusRepository, never()).save(any<OffenderImprisonmentStatusEntity>())
     }
 
