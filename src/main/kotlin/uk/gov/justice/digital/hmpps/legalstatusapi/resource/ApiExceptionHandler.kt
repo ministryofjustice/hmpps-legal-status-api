@@ -24,6 +24,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ErrorResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.ImprisonmentStatusEntityNotFoundException
+import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.ImprisonmentStatusEntityNotFoundForPrisonNumberException
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.SyncMigrationBulkCreateException
 
 private val log = KotlinLogging.logger {}
@@ -98,6 +99,7 @@ class ApiExceptionHandler {
   @ExceptionHandler(
     NoResourceFoundException::class,
     ImprisonmentStatusEntityNotFoundException::class,
+    ImprisonmentStatusEntityNotFoundForPrisonNumberException::class,
   )
   fun handleNotFoundException(): ResponseEntity<ErrorResponse> = ResponseEntity
     .status(NOT_FOUND)

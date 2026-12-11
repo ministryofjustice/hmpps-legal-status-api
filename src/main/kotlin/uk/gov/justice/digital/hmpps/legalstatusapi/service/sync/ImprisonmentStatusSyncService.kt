@@ -20,6 +20,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationB
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationCreateImprisonmentStatusesRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncUpdateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.ImprisonmentStatusEntityNotFoundException
+import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.ImprisonmentStatusEntityNotFoundForPrisonNumberException
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.SyncMigrationBulkCreateException
 import java.util.UUID
 
@@ -144,4 +145,9 @@ class ImprisonmentStatusSyncService(
     imprisonmentStatuses = offenderImprisonmentStatusRepository.getAllByPrisonNumber(prisonNumber)
       .map { it.toImprisonmentStatusResponse() },
   )
+
+  /**
+   * Returns latest DPS Imprisonment Status by the prisoner ID
+   */
+  fun getLatestImprisonmentStatusForPrisoner(prisonNumber: String): ImprisonmentStatusResponse = offenderImprisonmentStatusRepository.findLatestByPrisonNumber(prisonNumber)?.toImprisonmentStatusResponse() ?: throw ImprisonmentStatusEntityNotFoundForPrisonNumberException(prisonNumber)
 }

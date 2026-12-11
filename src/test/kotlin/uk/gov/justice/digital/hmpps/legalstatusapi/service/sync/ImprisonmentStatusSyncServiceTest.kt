@@ -35,6 +35,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncMigration
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncUpdateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.assertThat
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.ImprisonmentStatusEntityNotFoundException
+import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.ImprisonmentStatusEntityNotFoundForPrisonNumberException
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.Exceptions.SyncMigrationBulkCreateException
 import java.time.LocalDateTime
 import java.util.Optional
@@ -469,6 +470,70 @@ class ImprisonmentStatusSyncServiceTest {
           it.isForPrisonNumber(prisonNumber)
             .hasId(imprisonmentStatusId2)
         }
+    }
+  }
+
+  @Nested
+  inner class GetLatestImprisonmentStatusForPrisoner {
+    @Test
+    fun `should get latest Imprisonment Status by prisoner number`() {
+      // Given
+      val id = aValidReference()
+      val prisonNumber = randomValidPrisonNumber()
+      val createdAt = LocalDateTime.now().minusMinutes(1)
+      val updatedAt = createdAt
+
+      val offenderImprisonmentStatusEntity = anOffenderImprisonmentStatusEntity(
+        id = id,
+        prisonNumber = prisonNumber,
+        prisonId = "BXI",
+        imprisonmentStatus = "SENT03",
+        source = SourceSystem.DPS,
+        comment = "A comment",
+        createdAt = createdAt,
+        createdBy = "AUSER",
+        updatedAt = updatedAt,
+        updatedBy = "AUSER",
+      )
+      given(offenderImprisonmentStatusRepository.findLatestByPrisonNumber(any()))
+        .willReturn(offenderImprisonmentStatusEntity)
+
+      // When
+      val actual = service.getLatestImprisonmentStatusForPrisoner(prisonNumber)
+
+      // Then
+      verify(offenderImprisonmentStatusRepository).findLatestByPrisonNumber(prisonNumber)
+      assertThat(actual)
+        .hasId(id)
+        .isForPrisonNumber(prisonNumber)
+        .hasPrisonId("BXI")
+        .hasStatus("SENT03")
+        .hasSource(ApiSourceSystem.DPS)
+        .hasComment("A comment")
+        .wasCreatedBy("AUSER")
+        .wasCreatedAt(createdAt)
+        .wasUpdatedBy("AUSER")
+        .wasUpdatedAt(updatedAt)
+    }
+
+    @Test
+    fun `should not get Imprisonment Status given it doesnt exist for prisoner number`() {
+      // Given
+      val prisonNumber = randomValidPrisonNumber()
+
+      given(offenderImprisonmentStatusRepository.findLatestByPrisonNumber(any()))
+        .willReturn(null)
+
+      // When
+      val actual = catchThrowableOfType(
+        ImprisonmentStatusEntityNotFoundForPrisonNumberException::class.java,
+      ) {
+        service.getLatestImprisonmentStatusForPrisoner(prisonNumber)
+      }
+
+      // Then
+      verify(offenderImprisonmentStatusRepository).findLatestByPrisonNumber(prisonNumber)
+      assertThat(actual.prisonNumber).isEqualTo(prisonNumber)
     }
   }
 }
