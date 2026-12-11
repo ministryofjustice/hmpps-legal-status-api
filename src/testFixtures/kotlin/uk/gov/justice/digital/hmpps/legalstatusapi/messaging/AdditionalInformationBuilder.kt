@@ -2,6 +2,7 @@ package uk.gov.justice.digital.hmpps.legalstatusapi.messaging
 
 import uk.gov.justice.digital.hmpps.legalstatusapi.aValidReference
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.AdditionalInformation.ChargeAdditionalInformation
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.AdditionalInformation.CourtCaseAdditionalInformation
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.AdditionalInformation.ImprisonmentStatusChangedAdditionalInformation
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.AdditionalInformation.SentenceAdditionalInformation
 import java.util.UUID
@@ -42,4 +43,12 @@ fun aValidChargeAdditionalInformation(
   courtAppearanceId = courtAppearanceId,
   isOnFutureAppearance = isOnFutureAppearance,
   isBreach = isBreach,
+)
+
+fun aValidCourtCaseAdditionalInformation(
+  courtChargeId: UUID = aValidReference(),
+  source: MessageSource = MessageSource.NOMIS,
+): CourtCaseAdditionalInformation = CourtCaseAdditionalInformation(
+  courtCaseId = courtChargeId,
+  source = source,
 )

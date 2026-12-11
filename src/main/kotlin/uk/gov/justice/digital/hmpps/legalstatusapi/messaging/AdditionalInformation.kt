@@ -44,4 +44,12 @@ sealed class AdditionalInformation {
     val isOnFutureAppearance: Boolean,
     val isBreach: Boolean,
   ) : AdditionalInformation()
+
+  /**
+   * Additional Information for COURT_CASE_UPDATED (court-case.updated) HMPPS Domain Event
+   */
+  data class CourtCaseAdditionalInformation(
+    val courtCaseId: UUID,
+    val source: MessageSource,
+  ) : AdditionalInformation()
 }

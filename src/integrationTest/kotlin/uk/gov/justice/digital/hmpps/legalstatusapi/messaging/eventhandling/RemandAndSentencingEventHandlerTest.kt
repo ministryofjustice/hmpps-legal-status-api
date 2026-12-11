@@ -31,10 +31,10 @@ import java.time.temporal.ChronoUnit
 import java.util.concurrent.CompletableFuture
 
 @ActiveProfiles("integration-test", "ticking-clock")
-class SentenceOrChargeEventHandlerTest : IntegrationTestBase() {
+class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
 
   @Autowired
-  private lateinit var eventHandler: SentenceOrChargeEventHandler
+  private lateinit var eventHandler: RemandAndSentencingEventHandler
 
   @Autowired
   private lateinit var imprisonmentStatusCalculatedAtRepository: ImprisonmentStatusCalculatedAtRepository
