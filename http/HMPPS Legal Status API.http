@@ -1,6 +1,18 @@
 # HMPPS Legal Status API
 
 ###
+# @name Get an Imprisonment Status - dev deployed env
+GET {{legal_status_base_url}}/imprisonment-status/{{imprisonmentStatusId}}
+Authorization: Bearer {{$auth.token("Legal Status API")}}
+Accept: application/json
+
+> {%
+    client.test("Status is 200 OK", function () {
+        client.assert(response.status === 200, "Expected 200 but was " + response.status);
+    });
+%}
+
+###
 # @name Temp development endpoint for invoking the imprisonment status calculation on demand - localhost
 < {%
     request.variables.set("prisonNumber", "A3390EC")

@@ -9,6 +9,7 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.PrePersist
+import jakarta.persistence.PreUpdate
 import jakarta.persistence.Transient
 import org.springframework.data.annotation.CreatedBy
 import org.springframework.data.annotation.CreatedDate
@@ -22,25 +23,28 @@ import java.util.UUID
  * An Imprisonment Status record for a prisoner.
  *
  * Spring Data auditing sets the audit fields. The dates are UK local time (Europe/London) with no time zone.
- * Records that come from NOMIS (sync and migration) are historic data, so they must keep the NOMIS audit values. For these records, call [withHistoricAuditValues] before the save.
+ * Records that come from NOMIS (sync and migration) are historic data, so they must keep the NOMIS audit values. For
+ * these records, call [withHistoricAuditValues] before the save. This applies to inserts and to updates.
+ *
+ * A sync update replaces all fields except [id] and [source]. So only these two columns are not updatable.
  */
 @Entity(name = "OFFENDER_IMPRISONMENT_STATUS")
 @EntityListeners(value = [AuditingEntityListener::class])
 class OffenderImprisonmentStatusEntity(
-  @Column(nullable = false, updatable = false)
+  @Column(nullable = false)
   var prisonNumber: String,
 
-  @Column(nullable = false, updatable = false)
+  @Column(nullable = false)
   var prisonId: String,
 
-  @Column(nullable = false, updatable = false)
+  @Column(nullable = false)
   var imprisonmentStatus: String,
 
   @Column(nullable = false, updatable = false)
   @Enumerated(EnumType.STRING)
   var source: SourceSystem,
 
-  @Column(nullable = true, updatable = false)
+  @Column(nullable = true)
   var comment: String? = null,
 ) {
   @Id
@@ -48,19 +52,19 @@ class OffenderImprisonmentStatusEntity(
   @Column(nullable = false, updatable = false)
   var id: UUID? = null
 
-  @Column(nullable = false, updatable = false)
+  @Column(nullable = false)
   @CreatedDate
   var createdAt: LocalDateTime? = null
 
-  @Column(nullable = false, updatable = false)
+  @Column(nullable = false)
   @CreatedBy
   var createdBy: String? = null
 
-  @Column(nullable = false, updatable = false)
+  @Column(nullable = false)
   @LastModifiedDate
   var updatedAt: LocalDateTime? = null
 
-  @Column(nullable = false, updatable = false)
+  @Column(nullable = false)
   @LastModifiedBy
   var updatedBy: String? = null
 
@@ -82,9 +86,10 @@ class OffenderImprisonmentStatusEntity(
 
   /**
    * JPA calls entity callback methods after the callbacks of the classes in [EntityListeners]. So this method runs
-   * after [AuditingEntityListener] and writes the historic audit values back, if there are any.
+   * after [AuditingEntityListener] on insert and on update, and writes the historic audit values back, if there are any.
    */
   @PrePersist
+  @PreUpdate
   fun applyHistoricAuditValues() {
     historicAuditValues?.let {
       createdAt = it.createdAt
