@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.service
 
+import jakarta.persistence.EntityNotFoundException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
@@ -24,7 +25,7 @@ class ImprisonmentStatusService(
   @Transactional
   fun getImprisonmentStatus(id: UUID): ImprisonmentStatusResponse = try {
     offenderImprisonmentStatusRepository.getReferenceById(id).toImprisonmentStatusResponse()
-  } catch (_: Exception) {
+  } catch (_: EntityNotFoundException) {
     throw ImprisonmentStatusEntityNotFoundException(id)
   }
 }

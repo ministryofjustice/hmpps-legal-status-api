@@ -95,7 +95,7 @@ class SyncCreateImprisonmentStatusTest : IntegrationTestBase() {
   }
 
   @Test
-  fun `should return conflict and save nothing given unknown Imprisonment Status value`() {
+  fun `should return bad request and save nothing given unknown Imprisonment Status value`() {
     // Given
     val requestBody = aSyncCreateImprisonmentStatusRequest(status = "NOT_A_STATUS")
 
@@ -107,14 +107,14 @@ class SyncCreateImprisonmentStatusTest : IntegrationTestBase() {
       .contentType(APPLICATION_JSON)
       .exchange()
       .expectStatus()
-      .isEqualTo(409)
+      .isBadRequest
       .returnResult<ErrorResponse>()
 
     // Then
     val actual = response.responseBody.blockFirst()
     assertThat(actual)
-      .hasStatus(409)
-      .hasUserMessage("Data integrity conflict")
+      .hasStatus(400)
+      .hasUserMessage("Validation failure: Unknown Imprisonment Status [NOT_A_STATUS]")
     assertThat(offenderImprisonmentStatusRepository.count()).isZero()
   }
 
