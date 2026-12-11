@@ -1,10 +1,12 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.service.sync
 
+import jakarta.validation.ValidationException
 import mu.KotlinLogging
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionTemplate
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.legacy.ImprisonmentStatusRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.replaceWith
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toEntity
@@ -28,17 +30,18 @@ private val log = KotlinLogging.logger {}
 @Service
 class ImprisonmentStatusSyncService(
   private val offenderImprisonmentStatusRepository: OffenderImprisonmentStatusRepository,
+  private val imprisonmentStatusRepository: ImprisonmentStatusRepository,
   private val transactionTemplate: TransactionTemplate,
 ) {
 
   /**
    * Creates an Imprisonment Status from NOMIS and returns the saved record with its new DPS ID.
    *
-   * An unknown status value fails on the foreign key to IMPRISONMENT_STATUS. The DataIntegrityViolationException
-   * goes to the caller.
+   * @throws ValidationException if the status value is not in IMPRISONMENT_STATUS
    */
   @Transactional
   fun createImprisonmentStatus(request: SyncCreateImprisonmentStatusRequest): ImprisonmentStatusResponse {
+    validateImprisonmentStatus(request.status)
     val saved = offenderImprisonmentStatusRepository.save(request.toEntity())
     log.info { "Created Imprisonment Status [${saved.id}] from sync for prisoner [${saved.prisonNumber}]" }
     return saved.toImprisonmentStatusResponse()
@@ -60,13 +63,14 @@ class ImprisonmentStatusSyncService(
    * Replaces a DPS Imprisonment Status with the values from NOMIS and returns the updated record.
    *
    * Only a missing record gives [ImprisonmentStatusEntityNotFoundException]. Other exceptions go to the caller as they
-   * are. For example, an unknown status value fails on the foreign key to IMPRISONMENT_STATUS with a
-   * DataIntegrityViolationException, which must not look like "not found".
+   * are, so that a database error does not look like "not found".
    *
+   * @throws ValidationException if the status value is not in IMPRISONMENT_STATUS
    * @throws ImprisonmentStatusEntityNotFoundException if the entity is not found
    */
   @Transactional
   fun updateImprisonmentStatus(id: UUID, request: SyncUpdateImprisonmentStatusRequest): ImprisonmentStatusResponse {
+    validateImprisonmentStatus(request.status)
     val existing = offenderImprisonmentStatusRepository.findByIdOrNull(id)
       ?: throw ImprisonmentStatusEntityNotFoundException(id)
     val saved = offenderImprisonmentStatusRepository.save(existing.replaceWith(request))
@@ -119,6 +123,17 @@ class ImprisonmentStatusSyncService(
   } catch (e: Exception) {
     log.error { "Error replacing Imprisonment Status records as part of sync migration for [$prisonNumber" }
     throw SyncMigrationBulkCreateException(e)
+  }
+
+  /**
+   * Makes sure that the status value is a known Imprisonment Status. An unknown value is bad input from the client, so
+   * it gives a 400. Without this check, the foreign key to IMPRISONMENT_STATUS fails with a
+   * DataIntegrityViolationException, which ApiExceptionHandler maps to a 409.
+   */
+  private fun validateImprisonmentStatus(status: String) {
+    if (!imprisonmentStatusRepository.existsById(status)) {
+      throw ValidationException("Unknown Imprisonment Status [$status]")
+    }
   }
 
   /**
