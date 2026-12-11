@@ -236,6 +236,32 @@ paths:
             The server encountered an error creating the Imprisonment Statuses and has rolled back the entire transaction.  
             The `developerMessage` field contains the exception class name and a Sentry reference to allow investigation.
 
+  '/sync/migration/{prisonNumber}/latest':
+    parameters:
+      - $ref: "#/components/parameters/prisonNumberPathParameter"
+    get:
+      summary: Gets the latest Imprisonment Status for a prisoner.
+      description: |
+        Returns the latest Imprisonment Status for the specified prisoner.
+  
+        **Role Requirements:**
+        Access to this endpoint requires one of the following roles:
+          - `ROLE_LEGAL_STATUS__SYNC__RO` (Read-Only)
+          - `ROLE_LEGAL_STATUS__SYNC__RW` (Read-Write)
+      tags:
+        - Sync
+      operationId: sync-get-imprisonmentStatus-latest
+      responses:
+        '200':
+          $ref: '#/components/responses/SyncGetImprisonmentStatus'
+          description: The latest Imprisonment Status for the requested prisoner.
+        '400':
+          $ref: '#/components/responses/400Error'
+          description: There was a problem with the request, such as a prison number that is not valid.
+        '404':
+          $ref: '#/components/responses/404Error'
+          description: No Imprisonment status for specified prisoner found.
+
 
 components:
   # --------------------------------------------------------------------------------
