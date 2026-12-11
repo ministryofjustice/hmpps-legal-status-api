@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.HAS_SYNC_RO
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.HAS_SYNC_RW
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.PRISON_NUMBER_PATTERN
+import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusesResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationBulkCreateImprisonmentStatusesResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationCreateImprisonmentStatusesRequest
@@ -38,4 +39,10 @@ class ImprisonmentStatusMigrationResource(
     @PathVariable @Pattern(regexp = PRISON_NUMBER_PATTERN, message = "prisonNumber must be a valid prison number") prisonNumber: String,
     @Valid @RequestBody requestBody: SyncMigrationCreateImprisonmentStatusesRequest,
   ): SyncMigrationBulkCreateImprisonmentStatusesResponse = imprisonmentStatusSyncService.replaceAllImprisonmentStatusesForPrisoner(prisonNumber, requestBody)
+
+  @GetMapping("/{prisonNumber}/latest")
+  @PreAuthorize(HAS_SYNC_RO)
+  fun syncMigrationGetLatestImprisonmentStatus(
+    @PathVariable @Pattern(regexp = PRISON_NUMBER_PATTERN, message = "prisonNumber must be a valid prison number") prisonNumber: String,
+  ): ImprisonmentStatusResponse = imprisonmentStatusSyncService.getLatestImprisonmentStatusForPrisoner(prisonNumber)
 }
