@@ -216,3 +216,18 @@ Accept: application/json
         client.assert(response.status === 200, "Expected 200 but was " + response.status);
     });
 %}
+
+###
+# @name Migration - get the latest Imprisonment Status for a prisoner - dev deployed env
+< {%
+    request.variables.set("prisonNumber", "A3390EC")
+%}
+GET {{legal_status_base_url}}/sync/migration/{{prisonNumber}}/latest
+Authorization: Bearer {{$auth.token("Legal Status API - Sync")}}
+Accept: application/json
+
+> {%
+    client.test("Status is 200 OK", function () {
+        client.assert(response.status === 200, "Expected 200 but was " + response.status);
+    });
+%}
