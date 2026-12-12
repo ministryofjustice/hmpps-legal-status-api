@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.catchThrowable
 import org.assertj.core.api.Assertions.catchThrowableOfType
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
@@ -20,21 +21,28 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.verifyNoMoreInteractions
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.SimpleTransactionStatus
 import org.springframework.transaction.support.TransactionTemplate
 import tools.jackson.databind.json.JsonMapper
 import uk.gov.justice.digital.hmpps.legalstatusapi.client.personlocation.PeriodOfCustodyNotFoundException
 import uk.gov.justice.digital.hmpps.legalstatusapi.client.personlocation.PersonLocationApiClient
+import uk.gov.justice.digital.hmpps.legalstatusapi.client.prison.PrisonApiException
 import uk.gov.justice.digital.hmpps.legalstatusapi.client.prisonersearch.PrisonerSearchApiClient
 import uk.gov.justice.digital.hmpps.legalstatusapi.client.prisonersearch.PrisonerSearchApiException
 import uk.gov.justice.digital.hmpps.legalstatusapi.client.remandandsentencing.PrisonerCharges
 import uk.gov.justice.digital.hmpps.legalstatusapi.client.remandandsentencing.RemandAndSentencingApiClient
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.ImprisonmentStatusCalculatedAtEntity
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.OffenderImprisonmentStatusEntity
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.anImprisonmentStatusCalculatedAtEntity
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertThat
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.legacy.entity.ImprisonmentStatus
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.ImprisonmentStatusCalculatedAtRepository
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
+import uk.gov.justice.digital.hmpps.legalstatusapi.service.FeatureToggleService
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy.NotCalculatedReason.CURRENT_PERIOD_OF_CUSTODY_CONCLUDED
 import uk.gov.justice.digital.hmpps.personlocation.resource.model.aValidPeriodOfCustody
 import uk.gov.justice.digital.hmpps.personlocation.resource.model.aValidPreviousPeriod
@@ -65,6 +73,8 @@ class LegacyDataServiceTest {
 
   private val imprisonmentStatusCalculatedAtRepository: ImprisonmentStatusCalculatedAtRepository = mock()
 
+  private val offenderImprisonmentStatusRepository: OffenderImprisonmentStatusRepository = mock()
+
   private val prisonerSearchApiClient: PrisonerSearchApiClient = mock()
 
   private val personLocationApiClient: PersonLocationApiClient = mock()
@@ -82,9 +92,12 @@ class LegacyDataServiceTest {
 
   private val transactionManager: PlatformTransactionManager = mock()
 
+  private val featureToggleService: FeatureToggleService = mock()
+
   private val legacyDataService = LegacyDataService(
     durationBeforeRecalculationRequired,
     imprisonmentStatusCalculatedAtRepository,
+    offenderImprisonmentStatusRepository,
     prisonerSearchApiClient,
     personLocationApiClient,
     remandAndSentencingApiClient,
@@ -93,6 +106,7 @@ class LegacyDataServiceTest {
     imprisonmentStatusCalculator,
     jsonMapper,
     TransactionTemplate(transactionManager),
+    featureToggleService,
   )
 
   @BeforeAll
@@ -111,8 +125,10 @@ class LegacyDataServiceTest {
       prisonerSearchApiClient,
       personLocationApiClient,
       imprisonmentStatusCalculatedAtRepository,
+      offenderImprisonmentStatusRepository,
       imprisonmentStatusCalculator,
       legacySentencingDataMapper,
+      featureToggleService,
     )
     given(personLocationApiClient.getLatestPeriodOfCustody(any())).willReturn(aValidPeriodOfCustody(previousPeriod = null))
   }
@@ -121,7 +137,7 @@ class LegacyDataServiceTest {
   fun `should calculate Imprisonment Status from all of the prisoner's RaS charges`() {
     // Given
     val prisonNumber = randomValidPrisonNumber()
-    given(prisonerSearchApiClient.getPrisoner(any())).willReturn(aValidPrisoner(prisonNumber = prisonNumber))
+    given(prisonerSearchApiClient.getPrisoner(any())).willReturn(aValidPrisoner(prisonNumber = prisonNumber, prisonId = "LFI"))
     given(personLocationApiClient.getLatestPeriodOfCustody(any())).willReturn(
       aValidPeriodOfCustody(previousPeriod = aValidPreviousPeriod(concludedAt = LocalDateTime.parse("2025-01-20T09:00:00"))),
     )
@@ -145,6 +161,10 @@ class LegacyDataServiceTest {
     )
     given(imprisonmentStatusCalculator.calculate(any())).willReturn(ImprisonmentStatusCalculation(ImprisonmentStatus.SENT03, "TH68010", CalculatedFrom.SENTENCE))
 
+    given(featureToggleService.isLegalStatusEnabledIn(any())).willReturn(true)
+    given(offenderImprisonmentStatusRepository.save(any<OffenderImprisonmentStatusEntity>()))
+      .willAnswer { it.getArgument(0) }
+
     // When
     val actual = legacyDataService.calculateImprisonmentStatus(prisonNumber)
 
@@ -163,6 +183,15 @@ class LegacyDataServiceTest {
         unSentencedOffences = emptyList(),
       ),
     )
+
+    verify(featureToggleService).isLegalStatusEnabledIn("LFI")
+    val saveArgumentCaptor = ArgumentCaptor.forClass(OffenderImprisonmentStatusEntity::class.java)
+    verify(offenderImprisonmentStatusRepository).save(saveArgumentCaptor.capture())
+    assertThat(saveArgumentCaptor.firstValue)
+      .isForPrisonNumber(prisonNumber)
+      .hasPrisonId("LFI")
+      .hasImprisonmentStatus("SENT03")
+      .hasSource(SourceSystem.DPS)
   }
 
   @Test
@@ -170,7 +199,14 @@ class LegacyDataServiceTest {
     // Given
     val prisonNumber = randomValidPrisonNumber()
     val receptionDate = LocalDate.now().minusMonths(3)
-    given(prisonerSearchApiClient.getPrisoner(any())).willReturn(aValidPrisoner(prisonNumber = prisonNumber, receptionDate = receptionDate, imprisonmentStatus = "LR"))
+    given(prisonerSearchApiClient.getPrisoner(any())).willReturn(
+      aValidPrisoner(
+        prisonNumber = prisonNumber,
+        prisonId = "MDI",
+        receptionDate = receptionDate,
+        imprisonmentStatus = "LR",
+      ),
+    )
     given(personLocationApiClient.getLatestPeriodOfCustody(any())).willReturn(
       aValidPeriodOfCustody(previousPeriod = aValidPreviousPeriod(concludedAt = LocalDateTime.parse("2025-01-20T09:00:00"))),
     )
@@ -189,6 +225,10 @@ class LegacyDataServiceTest {
       ),
     )
 
+    given(featureToggleService.isLegalStatusEnabledIn(any())).willReturn(true)
+    given(offenderImprisonmentStatusRepository.save(any<OffenderImprisonmentStatusEntity>()))
+      .willAnswer { it.getArgument(0) }
+
     // When
     val actual = legacyDataService.calculate(prisonNumber)
 
@@ -201,13 +241,22 @@ class LegacyDataServiceTest {
     assertThat(actual.calculation).isEqualTo(calculation)
     assertThat(actual.sentencingData).isEqualTo(LegacySentencingData(unSentencedOffences = listOf(Offence(offenceCode = "TH68010", outcomeCode = "1002"))))
     assertThat(actual.calculatedAt).isEqualTo(fixedTimestamp)
+
+    verify(featureToggleService).isLegalStatusEnabledIn("MDI")
+    val saveArgumentCaptor = ArgumentCaptor.forClass(OffenderImprisonmentStatusEntity::class.java)
+    verify(offenderImprisonmentStatusRepository).save(saveArgumentCaptor.capture())
+    assertThat(saveArgumentCaptor.firstValue)
+      .isForPrisonNumber(prisonNumber)
+      .hasPrisonId("MDI")
+      .hasImprisonmentStatus("UNKNOWN")
+      .hasSource(SourceSystem.DPS)
   }
 
   @Test
   fun `should return the raw RaS charges response and each sentence type looked up as the RaS data`() {
     // Given
     val prisonNumber = randomValidPrisonNumber()
-    given(prisonerSearchApiClient.getPrisoner(any())).willReturn(aValidPrisoner(prisonNumber = prisonNumber))
+    given(prisonerSearchApiClient.getPrisoner(any())).willReturn(aValidPrisoner(prisonNumber = prisonNumber, prisonId = "BXI"))
 
     val sentenceTypeUuid = UUID.randomUUID()
     val sentenceType = aValidSentenceType(sentenceTypeUuid)
@@ -234,6 +283,10 @@ class LegacyDataServiceTest {
     )
     given(imprisonmentStatusCalculator.calculate(any())).willReturn(ImprisonmentStatusCalculation(ImprisonmentStatus.SENT03, "TH68010", CalculatedFrom.SENTENCE))
 
+    given(featureToggleService.isLegalStatusEnabledIn(any())).willReturn(true)
+    given(offenderImprisonmentStatusRepository.save(any<OffenderImprisonmentStatusEntity>()))
+      .willAnswer { it.getArgument(0) }
+
     // When
     val actual = legacyDataService.calculate(prisonNumber)
 
@@ -244,6 +297,15 @@ class LegacyDataServiceTest {
     assertThat(rasData["sentenceTypeDetails"][sentenceTypeUuid.toString()]["nomisSentenceCalcType"].asString()).isEqualTo("ADIMP")
     assertThat(rasData["sentenceTypeDetails"][sentenceTypeUuid.toString()]["nomisCjaCode"].asString()).isEqualTo("2003")
     verify(legacySentencingDataMapper).fromPrisonerCharges(prisonerCharges.charges)
+
+    verify(featureToggleService).isLegalStatusEnabledIn("BXI")
+    val saveArgumentCaptor = ArgumentCaptor.forClass(OffenderImprisonmentStatusEntity::class.java)
+    verify(offenderImprisonmentStatusRepository).save(saveArgumentCaptor.capture())
+    assertThat(saveArgumentCaptor.firstValue)
+      .isForPrisonNumber(prisonNumber)
+      .hasPrisonId("BXI")
+      .hasImprisonmentStatus("SENT03")
+      .hasSource(SourceSystem.DPS)
   }
 
   @Test
@@ -591,6 +653,82 @@ class LegacyDataServiceTest {
       verify(imprisonmentStatusCalculatedAtRepository).findById(prisonNumber)
       verifyNoMoreInteractions(imprisonmentStatusCalculatedAtRepository)
       verifyNoInteractions(prisonerSearchApiClient, personLocationApiClient, remandAndSentencingApiClient)
+    }
+
+    @Test
+    fun `should release the lock record and rethrow given the prisoner has not had an imprisonment status calculated before and saving the imprisonment status fails`() {
+      // Given
+      val prisonNumber = randomValidPrisonNumber()
+      givenImprisonmentStatusIsCalculated(prisonNumber)
+      given(imprisonmentStatusCalculatedAtRepository.findById(prisonNumber)).willReturn(Optional.empty())
+
+      val exception = DataIntegrityViolationException("Some database error when writing a record")
+      given(offenderImprisonmentStatusRepository.save(any<OffenderImprisonmentStatusEntity>())).willThrow(exception)
+
+      // When
+      val actual = catchThrowable { legacyDataService.calculate(prisonNumber) }
+
+      // Then
+      assertThat(actual).isSameAs(exception)
+      verify(imprisonmentStatusCalculatedAtRepository).save(any<ImprisonmentStatusCalculatedAtEntity>())
+      verify(imprisonmentStatusCalculatedAtRepository).deleteById(prisonNumber)
+    }
+
+    @Test
+    fun `should release the lock record and rethrow given the prisoner has had an imprisonment status calculated before and saving the imprisonment status fails`() {
+      // Given
+      val prisonNumber = randomValidPrisonNumber()
+      val now = LocalDateTime.now(clock)
+      givenImprisonmentStatusIsCalculated(prisonNumber)
+
+      val previousCalculatedAt = now.minus(1, ChronoUnit.DAYS)
+      given(imprisonmentStatusCalculatedAtRepository.findById(prisonNumber))
+        .willReturn(Optional.of(anImprisonmentStatusCalculatedAtEntity(prisonNumber = prisonNumber, calculatedAt = previousCalculatedAt)))
+      given(imprisonmentStatusCalculatedAtRepository.getReferenceById(prisonNumber))
+        .willReturn(anImprisonmentStatusCalculatedAtEntity(prisonNumber = prisonNumber, calculatedAt = now))
+
+      // Not a Spring exception, because any type of exception must release the lock record
+      val exception = IllegalStateException("Some unexpected error")
+      given(offenderImprisonmentStatusRepository.save(any<OffenderImprisonmentStatusEntity>())).willThrow(exception)
+
+      // When
+      val actual = catchThrowable { legacyDataService.calculate(prisonNumber) }
+
+      // Then
+      assertThat(actual).isSameAs(exception)
+      val saveArgumentCaptor = ArgumentCaptor.forClass(ImprisonmentStatusCalculatedAtEntity::class.java)
+      verify(imprisonmentStatusCalculatedAtRepository, times(2)).save(saveArgumentCaptor.capture())
+      // The first save takes the lock, the second save sets calculatedAt back to the previous value
+      assertThat(saveArgumentCaptor.firstValue.calculatedAt).isEqualTo(now)
+      assertThat(saveArgumentCaptor.secondValue.calculatedAt).isEqualTo(previousCalculatedAt)
+      verify(imprisonmentStatusCalculatedAtRepository, never()).deleteById(prisonNumber)
+    }
+
+    @Test
+    fun `should release the lock record and rethrow given the feature toggle check fails`() {
+      // Given
+      val prisonNumber = randomValidPrisonNumber()
+      givenImprisonmentStatusIsCalculated(prisonNumber)
+      given(imprisonmentStatusCalculatedAtRepository.findById(prisonNumber)).willReturn(Optional.empty())
+
+      val exception = PrisonApiException("Error retrieving agency switch", RuntimeException("Some nested error"))
+      given(featureToggleService.isLegalStatusEnabledIn(any())).willThrow(exception)
+
+      // When
+      val actual = catchThrowable { legacyDataService.calculate(prisonNumber) }
+
+      // Then
+      assertThat(actual).isSameAs(exception)
+      verify(imprisonmentStatusCalculatedAtRepository).deleteById(prisonNumber)
+      verifyNoInteractions(offenderImprisonmentStatusRepository)
+    }
+
+    private fun givenImprisonmentStatusIsCalculated(prisonNumber: String) {
+      given(prisonerSearchApiClient.getPrisoner(any())).willReturn(aValidPrisoner(prisonNumber = prisonNumber, prisonId = "LFI"))
+      given(remandAndSentencingApiClient.getPrisonerCharges(any(), anyOrNull(), anyOrNull())).willReturn(aRasPrisonerCharges(aValidPersonCharge()))
+      given(legacySentencingDataMapper.fromPrisonerCharges(any())).willReturn(LegacySentencingData())
+      given(imprisonmentStatusCalculator.calculate(any())).willReturn(ImprisonmentStatusCalculation(ImprisonmentStatus.SENT03, "TH68010", CalculatedFrom.SENTENCE))
+      given(featureToggleService.isLegalStatusEnabledIn(any())).willReturn(true)
     }
   }
 

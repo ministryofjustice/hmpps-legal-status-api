@@ -8,6 +8,7 @@ import java.time.LocalDateTime
 
 fun aLegacyImprisonmentStatusResult(
   prisonNumber: String = randomValidPrisonNumber(),
+  prisonId: String = "BXI",
   notCalculatedReason: NotCalculatedReason? = null,
   nomisImprisonmentStatus: String? = "SENT03",
   receptionDate: LocalDate? = LocalDate.now().minusMonths(6),
@@ -24,6 +25,7 @@ fun aLegacyImprisonmentStatusResult(
   bookingId: String? = "1226669",
 ): LegacyImprisonmentStatusResult = LegacyImprisonmentStatusResult(
   prisonNumber = prisonNumber,
+  prisonId = prisonId,
   notCalculatedReason = notCalculatedReason,
   nomisImprisonmentStatus = nomisImprisonmentStatus,
   receptionDate = receptionDate,

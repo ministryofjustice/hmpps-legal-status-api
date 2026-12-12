@@ -11,6 +11,7 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.web.reactive.server.WebTestClient
 import tools.jackson.databind.ObjectMapper
+import uk.gov.justice.digital.hmpps.legalstatusapi.client.prison.AgencyDetails
 import uk.gov.justice.digital.hmpps.legalstatusapi.config.MessagingHelper
 import uk.gov.justice.digital.hmpps.legalstatusapi.container.LocalStackContainer
 import uk.gov.justice.digital.hmpps.legalstatusapi.container.PostgresContainer
@@ -20,6 +21,8 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.wiremock.HmppsManageOffencesA
 import uk.gov.justice.digital.hmpps.legalstatusapi.wiremock.HmppsManageOffencesApiExtension.Companion.hmppsManageOffencesApi
 import uk.gov.justice.digital.hmpps.legalstatusapi.wiremock.HmppsPersonLocationApiExtension
 import uk.gov.justice.digital.hmpps.legalstatusapi.wiremock.HmppsPersonLocationApiExtension.Companion.hmppsPersonLocationApi
+import uk.gov.justice.digital.hmpps.legalstatusapi.wiremock.HmppsPrisonApiExtension
+import uk.gov.justice.digital.hmpps.legalstatusapi.wiremock.HmppsPrisonApiExtension.Companion.hmppsPrisonApi
 import uk.gov.justice.digital.hmpps.legalstatusapi.wiremock.HmppsPrisonerSearchApiExtension
 import uk.gov.justice.digital.hmpps.legalstatusapi.wiremock.HmppsPrisonerSearchApiExtension.Companion.hmppsPrisonerSearchApi
 import uk.gov.justice.digital.hmpps.legalstatusapi.wiremock.HmppsRemandAndSentencingApiExtension
@@ -40,6 +43,7 @@ import java.time.LocalDate
   HmppsManageOffencesApiExtension::class,
   HmppsRemandAndSentencingApiExtension::class,
   HmppsPersonLocationApiExtension::class,
+  HmppsPrisonApiExtension::class,
 )
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @ActiveProfiles("integration-test")
@@ -86,6 +90,10 @@ abstract class IntegrationTestBase {
   fun stubGetOffenceSeverities(offenceCodes: Set<String>, response: List<OffenceSeverityRating>) = hmppsManageOffencesApi.stubGetOffenceSeverities(offenceCodes, response)
 
   fun stubGetOffenceSeverities(response: List<OffenceSeverityRating>) = hmppsManageOffencesApi.stubGetOffenceSeverities(response)
+
+  fun stubNomisFeatureToggle(serviceCode: String, response: List<AgencyDetails>) = hmppsPrisonApi.stubGetAgencySwitches(serviceCode, response)
+
+  fun stubNomisFeatureToggleOn() = stubNomisFeatureToggle("LEGAL_STATUS", listOf(AgencyDetails("ALL", "All prisons")))
 
   companion object {
     private val postgres = PostgresContainer.instance

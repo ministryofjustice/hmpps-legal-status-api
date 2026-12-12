@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.messaging.eventhandling
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.catchThrowable
 import org.awaitility.kotlin.await
 import org.awaitility.kotlin.untilAsserted
 import org.junit.jupiter.api.BeforeEach
@@ -8,12 +9,16 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DataAccessException
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.transaction.support.TransactionTemplate
 import uk.gov.justice.digital.hmpps.legalstatusapi.IntegrationTestBase
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.ImprisonmentStatusCalculatedAtEntity
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.OffenderImprisonmentStatusEntity
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertThat
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.ImprisonmentStatusCalculatedAtRepository
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_UPDATED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.HmppsDomainEvent
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.aHmppsDomainEvent
@@ -40,20 +45,27 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
   private lateinit var imprisonmentStatusCalculatedAtRepository: ImprisonmentStatusCalculatedAtRepository
 
   @Autowired
+  private lateinit var offenderImprisonmentStatusRepository: OffenderImprisonmentStatusRepository
+
+  @Autowired
   private lateinit var transactionTemplate: TransactionTemplate
 
   private lateinit var prisonNumber: String
+
+  private val prisonId = "LFI"
 
   private lateinit var event: HmppsDomainEvent
 
   @BeforeEach
   fun beforeEach() {
     imprisonmentStatusCalculatedAtRepository.deleteAll()
+    offenderImprisonmentStatusRepository.deleteAll()
 
     stubGetTokenFromHmppsAuth()
+    stubNomisFeatureToggleOn()
 
     prisonNumber = randomValidPrisonNumber()
-    val prisoner = aValidPrisoner(prisonNumber)
+    val prisoner = aValidPrisoner(prisonNumber = prisonNumber, prisonId = prisonId)
     stubGetPrisonerFromPrisonerSearchApi(prisoner)
 
     stubGetLatestPeriodOfCustodyFromPersonLocationApi(
@@ -101,6 +113,12 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
         assertThat(imprisonmentStatusCalculatedAtRepository.getReferenceById(prisonNumber))
           .hasVersion(0)
           .wasCalculatedAfter(now)
+
+        assertThat(offenderImprisonmentStatusRepository.count()).isEqualTo(1)
+        assertThat(offenderImprisonmentStatusRepository.findLatestByPrisonNumber(prisonNumber))
+          .hasPrisonId(prisonId)
+          .hasSource(SourceSystem.DPS)
+          .hasImprisonmentStatus("ADIMP_ORA20")
       }
     }
 
@@ -108,6 +126,14 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
     fun `should calculate Imprisonment Status and update ImprisonmentStatusCalculatedAtEntity given ImprisonmentStatusCalculatedAtEntity exists`() {
       // Given
       transactionTemplate.execute {
+        offenderImprisonmentStatusRepository.save(
+          OffenderImprisonmentStatusEntity(
+            prisonNumber = prisonNumber,
+            prisonId = prisonId,
+            source = SourceSystem.DPS,
+            imprisonmentStatus = "SENT03",
+          ),
+        )
         imprisonmentStatusCalculatedAtRepository.save(
           ImprisonmentStatusCalculatedAtEntity(
             prisonNumber = prisonNumber,
@@ -128,6 +154,12 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
           .hasVersion(1)
           .wasCalculatedAfter(now)
       }
+
+      assertThat(offenderImprisonmentStatusRepository.count()).isEqualTo(2)
+      assertThat(offenderImprisonmentStatusRepository.findLatestByPrisonNumber(prisonNumber))
+        .hasPrisonId(prisonId)
+        .hasSource(SourceSystem.DPS)
+        .hasImprisonmentStatus("ADIMP_ORA20")
     }
 
     @Test
@@ -135,6 +167,14 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
       // Given
       val originalCalculatedAt = LocalDateTime.now(clock).minus(1, ChronoUnit.SECONDS)
       transactionTemplate.execute {
+        offenderImprisonmentStatusRepository.save(
+          OffenderImprisonmentStatusEntity(
+            prisonNumber = prisonNumber,
+            prisonId = prisonId,
+            source = SourceSystem.DPS,
+            imprisonmentStatus = "SENT03",
+          ),
+        )
         imprisonmentStatusCalculatedAtRepository.save(
           ImprisonmentStatusCalculatedAtEntity(
             prisonNumber = prisonNumber,
@@ -152,6 +192,12 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
         assertThat(imprisonmentStatusCalculatedAtRepository.getReferenceById(prisonNumber))
           .hasVersion(0)
           .wasCalculatedAt(originalCalculatedAt)
+
+        assertThat(offenderImprisonmentStatusRepository.count()).isEqualTo(1)
+        assertThat(offenderImprisonmentStatusRepository.findLatestByPrisonNumber(prisonNumber))
+          .hasPrisonId(prisonId)
+          .hasSource(SourceSystem.DPS)
+          .hasImprisonmentStatus("SENT03")
       }
     }
   }
@@ -191,6 +237,12 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
         assertThat(imprisonmentStatusCalculatedAtRepository.getReferenceById(prisonNumber))
           .hasVersion(0)
           .wasCalculatedAfter(now)
+
+        assertThat(offenderImprisonmentStatusRepository.count()).isEqualTo(1)
+        assertThat(offenderImprisonmentStatusRepository.findLatestByPrisonNumber(prisonNumber))
+          .hasPrisonId(prisonId)
+          .hasSource(SourceSystem.DPS)
+          .hasImprisonmentStatus("ADIMP_ORA20")
       }
     }
 
@@ -198,6 +250,14 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
     fun `only 1 thread should calculate Imprisonment Status and update ImprisonmentStatusCalculatedAtEntity given ImprisonmentStatusCalculatedAtEntity exists`() {
       // Given
       transactionTemplate.execute {
+        offenderImprisonmentStatusRepository.save(
+          OffenderImprisonmentStatusEntity(
+            prisonNumber = prisonNumber,
+            prisonId = prisonId,
+            source = SourceSystem.DPS,
+            imprisonmentStatus = "SENT03",
+          ),
+        )
         imprisonmentStatusCalculatedAtRepository.save(
           ImprisonmentStatusCalculatedAtEntity(
             prisonNumber = prisonNumber,
@@ -227,6 +287,12 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
         assertThat(imprisonmentStatusCalculatedAtRepository.getReferenceById(prisonNumber))
           .hasVersion(1)
           .wasCalculatedAfter(now)
+
+        assertThat(offenderImprisonmentStatusRepository.count()).isEqualTo(2)
+        assertThat(offenderImprisonmentStatusRepository.findLatestByPrisonNumber(prisonNumber))
+          .hasPrisonId(prisonId)
+          .hasSource(SourceSystem.DPS)
+          .hasImprisonmentStatus("ADIMP_ORA20")
       }
     }
 
@@ -235,6 +301,14 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
       // Given
       val originalCalculatedAt = LocalDateTime.now(clock).minus(1, ChronoUnit.SECONDS)
       transactionTemplate.execute {
+        offenderImprisonmentStatusRepository.save(
+          OffenderImprisonmentStatusEntity(
+            prisonNumber = prisonNumber,
+            prisonId = prisonId,
+            source = SourceSystem.DPS,
+            imprisonmentStatus = "SENT03",
+          ),
+        )
         imprisonmentStatusCalculatedAtRepository.save(
           ImprisonmentStatusCalculatedAtEntity(
             prisonNumber = prisonNumber,
@@ -260,6 +334,68 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
         assertThat(imprisonmentStatusCalculatedAtRepository.count()).isEqualTo(1)
         assertThat(imprisonmentStatusCalculatedAtRepository.getReferenceById(prisonNumber))
           .hasVersion(0)
+          .wasCalculatedAt(originalCalculatedAt)
+
+        assertThat(offenderImprisonmentStatusRepository.count()).isEqualTo(1)
+        assertThat(offenderImprisonmentStatusRepository.findLatestByPrisonNumber(prisonNumber))
+          .hasPrisonId(prisonId)
+          .hasSource(SourceSystem.DPS)
+          .hasImprisonmentStatus("SENT03")
+      }
+    }
+  }
+
+  /**
+   * The prison ID is too long for the PRISON_ID column, so the database rejects the Imprisonment Status record. This makes
+   * a real database error, with the exception type that Spring gives us when the transaction commits.
+   */
+  @Nested
+  inner class FailedSaveTests {
+    @BeforeEach
+    fun setUp() {
+      stubGetPrisonerFromPrisonerSearchApi(aValidPrisoner(prisonNumber = prisonNumber, prisonId = "TOO_LONG"))
+    }
+
+    @Test
+    fun `should remove ImprisonmentStatusCalculatedAtEntity so that a retry is not skipped given no ImprisonmentStatusCalculatedAtEntity exists`() {
+      // When
+      val firstAttempt = catchThrowable { eventHandler.handle(event) }
+
+      // Then
+      assertThat(firstAttempt).isInstanceOf(DataIntegrityViolationException::class.java)
+      assertThat(imprisonmentStatusCalculatedAtRepository.count()).isEqualTo(0)
+      assertThat(offenderImprisonmentStatusRepository.count()).isEqualTo(0)
+
+      // When the message is retried immediately and the save works
+      stubGetPrisonerFromPrisonerSearchApi(aValidPrisoner(prisonNumber = prisonNumber, prisonId = prisonId))
+      eventHandler.handle(event)
+
+      // Then
+      assertThat(offenderImprisonmentStatusRepository.findLatestByPrisonNumber(prisonNumber))
+        .hasPrisonId(prisonId)
+        .hasSource(SourceSystem.DPS)
+        .hasImprisonmentStatus("ADIMP_ORA20")
+    }
+
+    @Test
+    fun `should set ImprisonmentStatusCalculatedAtEntity back to its previous value given ImprisonmentStatusCalculatedAtEntity exists`() {
+      // Given
+      val originalCalculatedAt = LocalDateTime.now(clock).minus(1, ChronoUnit.DAYS)
+      imprisonmentStatusCalculatedAtRepository.save(
+        ImprisonmentStatusCalculatedAtEntity(
+          prisonNumber = prisonNumber,
+          calculatedAt = originalCalculatedAt,
+        ),
+      )
+
+      // When
+      val actual = catchThrowable { eventHandler.handle(event) }
+
+      // Then
+      assertThat(actual).isInstanceOf(DataIntegrityViolationException::class.java)
+      assertThat(offenderImprisonmentStatusRepository.count()).isEqualTo(0)
+      transactionTemplate.execute {
+        assertThat(imprisonmentStatusCalculatedAtRepository.getReferenceById(prisonNumber))
           .wasCalculatedAt(originalCalculatedAt)
       }
     }

@@ -25,6 +25,7 @@ import java.time.LocalDateTime
  */
 data class LegacyImprisonmentStatusResult(
   val prisonNumber: String,
+  val prisonId: String,
   val nomisImprisonmentStatus: String?,
   val receptionDate: LocalDate?,
   val previousPeriodConcludedAt: LocalDateTime?,

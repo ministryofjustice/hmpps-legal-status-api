@@ -5,6 +5,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentSt
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncMigrationCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SyncUpdateImprisonmentStatusRequest
+import uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy.ImprisonmentStatusCalculation
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem as EntitySourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.SourceSystem as ApiSourceSystem
 
@@ -86,3 +87,11 @@ fun EntitySourceSystem.toApiSourceSystem(): ApiSourceSystem = when (this) {
   EntitySourceSystem.DPS -> ApiSourceSystem.DPS
   EntitySourceSystem.LEGACY -> ApiSourceSystem.LEGACY
 }
+
+fun ImprisonmentStatusCalculation.toEntity(prisonNumber: String, prisonId: String): OffenderImprisonmentStatusEntity = OffenderImprisonmentStatusEntity(
+  prisonNumber = prisonNumber,
+  prisonId = prisonId,
+  imprisonmentStatus = imprisonmentStatus.nomisCode,
+  source = EntitySourceSystem.DPS,
+  comment = null,
+)
