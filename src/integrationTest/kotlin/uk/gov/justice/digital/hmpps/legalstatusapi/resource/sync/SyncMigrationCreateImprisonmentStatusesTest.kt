@@ -321,4 +321,76 @@ class SyncMigrationCreateImprisonmentStatusesTest : IntegrationTestBase() {
     // Assert that there are 2 records before we begin
     assertThat(idsNow).containsExactlyElementsOf(originalIds)
   }
+
+  @Test
+  fun `should return bad request and replace nothing given unknown Imprisonment Status value`() {
+    // Given
+    offenderImprisonmentStatusRepository.saveAllAndFlush(
+      listOf(
+        anOffenderImprisonmentStatusEntity(
+          prisonNumber = prisonNumber,
+          prisonId = "BXI",
+          imprisonmentStatus = "SENT03",
+          source = EntitySourceSystem.DPS,
+        ).withHistoricAuditValues(
+          createdBy = "AUSER",
+          createdAt = LocalDateTime.now(),
+          updatedBy = "AUSER",
+          updatedAt = LocalDateTime.now(),
+        ),
+        anOffenderImprisonmentStatusEntity(
+          prisonNumber = prisonNumber,
+          prisonId = "BXI",
+          imprisonmentStatus = "TRL",
+          source = EntitySourceSystem.DPS,
+        ).withHistoricAuditValues(
+          createdBy = "AUSER",
+          createdAt = LocalDateTime.now().minusDays(1),
+          updatedBy = "AUSER",
+          updatedAt = LocalDateTime.now().minusDays(1),
+        ),
+      ),
+    )
+    val originalIds = offenderImprisonmentStatusRepository.getAllByPrisonNumber(prisonNumber).mapNotNull { it.id }
+    // Assert that there are 2 records before we begin
+    assertThat(originalIds).hasSize(2)
+
+    val requestBody = aSyncMigrationImprisonmentStatusesRequest(
+      imprisonmentStatuses = listOf(
+        aSyncMigrationImprisonmentStatusRequest(nomisBookingId = 123456, nomisSequenceNumber = 1, status = "NOT_A_STATUS"),
+        aSyncMigrationImprisonmentStatusRequest(nomisBookingId = 123456, nomisSequenceNumber = 2, status = "SENT03"),
+        aSyncMigrationImprisonmentStatusRequest(nomisBookingId = 567890, nomisSequenceNumber = 1, status = "ANOTHER_INVALID_STATUS"),
+      ),
+    )
+
+    // When
+    val response = webTestClient.post()
+      .uri(SYNC_MIGRATION_CREATE_IMPRISONMENT_STATUSES_URI_TEMPLATE, prisonNumber)
+      .headers(setAuthorisation(roles = listOf("ROLE_LEGAL_STATUS__SYNC__RW")))
+      .withBody(requestBody)
+      .exchange()
+      .expectStatus()
+      .isBadRequest
+      .returnResult<ErrorResponse>()
+
+    // Then
+    val actual = response.responseBody.blockFirst()
+    assertThat(actual)
+      .hasStatus(400)
+      .hasUserMessage(
+        "Validation failures: \n" +
+          "Unknown Imprisonment Status [ANOTHER_INVALID_STATUS]. Status must be a valid NOMIS Imprisonment Status value\n" +
+          "Unknown Imprisonment Status [NOT_A_STATUS]. Status must be a valid NOMIS Imprisonment Status value\n",
+      )
+      .hasDeveloperMessage(
+        "400 BAD_REQUEST Validation failures: \n" +
+          "Unknown Imprisonment Status [ANOTHER_INVALID_STATUS]. Status must be a valid NOMIS Imprisonment Status value\n" +
+          "Unknown Imprisonment Status [NOT_A_STATUS]. Status must be a valid NOMIS Imprisonment Status value\n",
+      )
+
+    // Assert that the original records are still there
+    val idsNow = offenderImprisonmentStatusRepository.getAllByPrisonNumber(prisonNumber).mapNotNull { it.id }
+    // Assert that there are 2 records before we begin
+    assertThat(idsNow).containsExactlyElementsOf(originalIds)
+  }
 }

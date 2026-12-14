@@ -7,7 +7,6 @@ import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionTemplate
-import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.legacy.ImprisonmentStatusRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.replaceWith
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toEntity
@@ -32,7 +31,6 @@ private val log = KotlinLogging.logger {}
 @Service
 class ImprisonmentStatusSyncService(
   private val offenderImprisonmentStatusRepository: OffenderImprisonmentStatusRepository,
-  private val imprisonmentStatusRepository: ImprisonmentStatusRepository,
   private val transactionTemplate: TransactionTemplate,
 ) {
 
@@ -43,7 +41,6 @@ class ImprisonmentStatusSyncService(
    */
   @Transactional
   fun createImprisonmentStatus(request: SyncCreateImprisonmentStatusRequest): ImprisonmentStatusResponse {
-    validateImprisonmentStatus(request.status)
     val saved = offenderImprisonmentStatusRepository.save(request.toEntity())
     log.info { "Created Imprisonment Status [${saved.id}] from sync for prisoner [${saved.prisonNumber}]" }
     return saved.toImprisonmentStatusResponse()
@@ -72,7 +69,6 @@ class ImprisonmentStatusSyncService(
    */
   @Transactional
   fun updateImprisonmentStatus(id: UUID, request: SyncUpdateImprisonmentStatusRequest): ImprisonmentStatusResponse {
-    validateImprisonmentStatus(request.status)
     val existing = offenderImprisonmentStatusRepository.findByIdOrNull(id)
       ?: throw ImprisonmentStatusEntityNotFoundException(id)
     val saved = offenderImprisonmentStatusRepository.save(existing.replaceWith(request))
@@ -125,17 +121,6 @@ class ImprisonmentStatusSyncService(
   } catch (e: Exception) {
     log.error { "Error replacing Imprisonment Status records as part of sync migration for [$prisonNumber" }
     throw SyncMigrationBulkCreateException(e)
-  }
-
-  /**
-   * Makes sure that the status value is a known Imprisonment Status. An unknown value is bad input from the client, so
-   * it gives a 400. Without this check, the foreign key to IMPRISONMENT_STATUS fails with a
-   * DataIntegrityViolationException, which ApiExceptionHandler maps to a 409.
-   */
-  private fun validateImprisonmentStatus(status: String) {
-    if (!imprisonmentStatusRepository.existsById(status)) {
-      throw ValidationException("Unknown Imprisonment Status [$status]")
-    }
   }
 
   /**
