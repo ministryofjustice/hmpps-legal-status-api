@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Legal Status API
-  version: '0.0.11'
+  version: '0.0.12'
   summary: Legal Status API
   description: | 
     REST API documentation for the HMPPS Legal Status service.
@@ -276,9 +276,12 @@ components:
       example: 'A1234BC'
     PrisonId:
       title: PrisonId
-      description: The ID of the prison.
+      summary: The ID of the prison.
+      description: | 
+        The ID of the prison. In most cases this should be 3 upper case letters such as `BXI`, but supports up to 6 to 
+        cater for special prison/establishment IDs such as `ZZGHI`
       type: string
-      pattern: "^[A-Z]{3}$"
+      pattern: "^[A-Z]{3,6}$"
       example: "BXI"
     SourceSystem:
       type: string

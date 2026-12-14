@@ -379,13 +379,13 @@ class SyncMigrationCreateImprisonmentStatusesTest : IntegrationTestBase() {
       .hasStatus(400)
       .hasUserMessage(
         "Validation failures: \n" +
-          "Unknown Imprisonment Status [ANOTHER_INVALID_STATUS]. Status must be a valid NOMIS Imprisonment Status value\n" +
-          "Unknown Imprisonment Status [NOT_A_STATUS]. Status must be a valid NOMIS Imprisonment Status value\n",
+          "imprisonmentStatuses[0].status must be a valid NOMIS Imprisonment Status value\n" +
+          "imprisonmentStatuses[2].status must be a valid NOMIS Imprisonment Status value\n",
       )
       .hasDeveloperMessage(
         "400 BAD_REQUEST Validation failures: \n" +
-          "Unknown Imprisonment Status [ANOTHER_INVALID_STATUS]. Status must be a valid NOMIS Imprisonment Status value\n" +
-          "Unknown Imprisonment Status [NOT_A_STATUS]. Status must be a valid NOMIS Imprisonment Status value\n",
+          "imprisonmentStatuses[0].status must be a valid NOMIS Imprisonment Status value\n" +
+          "imprisonmentStatuses[2].status must be a valid NOMIS Imprisonment Status value\n",
       )
 
     // Assert that the original records are still there
