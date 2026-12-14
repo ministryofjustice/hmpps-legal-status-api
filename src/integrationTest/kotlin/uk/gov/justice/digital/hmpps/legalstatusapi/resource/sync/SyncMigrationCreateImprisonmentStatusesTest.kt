@@ -32,6 +32,7 @@ class SyncMigrationCreateImprisonmentStatusesTest : IntegrationTestBase() {
   @BeforeEach
   fun clearOffenderImprisonmentStatuses() {
     offenderImprisonmentStatusRepository.deleteAll()
+    messagingHelper.purgeOutboundEventsQueue()
   }
 
   @Test
@@ -379,18 +380,42 @@ class SyncMigrationCreateImprisonmentStatusesTest : IntegrationTestBase() {
       .hasStatus(400)
       .hasUserMessage(
         "Validation failures: \n" +
-          "Unknown Imprisonment Status [ANOTHER_INVALID_STATUS]. Status must be a valid NOMIS Imprisonment Status value\n" +
-          "Unknown Imprisonment Status [NOT_A_STATUS]. Status must be a valid NOMIS Imprisonment Status value\n",
+          "imprisonmentStatuses[0].status must be a valid NOMIS Imprisonment Status value\n" +
+          "imprisonmentStatuses[2].status must be a valid NOMIS Imprisonment Status value\n",
       )
       .hasDeveloperMessage(
         "400 BAD_REQUEST Validation failures: \n" +
-          "Unknown Imprisonment Status [ANOTHER_INVALID_STATUS]. Status must be a valid NOMIS Imprisonment Status value\n" +
-          "Unknown Imprisonment Status [NOT_A_STATUS]. Status must be a valid NOMIS Imprisonment Status value\n",
+          "imprisonmentStatuses[0].status must be a valid NOMIS Imprisonment Status value\n" +
+          "imprisonmentStatuses[2].status must be a valid NOMIS Imprisonment Status value\n",
       )
 
     // Assert that the original records are still there
     val idsNow = offenderImprisonmentStatusRepository.getAllByPrisonNumber(prisonNumber).mapNotNull { it.id }
     // Assert that there are 2 records before we begin
     assertThat(idsNow).containsExactlyElementsOf(originalIds)
+  }
+
+  @Test
+  fun `should not publish any domain event given Imprisonment Statuses are created by migration`() {
+    // Given
+    val requestBody = aSyncMigrationImprisonmentStatusesRequest(
+      imprisonmentStatuses = listOf(
+        aSyncMigrationImprisonmentStatusRequest(nomisBookingId = 123456, nomisSequenceNumber = 1),
+        aSyncMigrationImprisonmentStatusRequest(nomisBookingId = 123456, nomisSequenceNumber = 2),
+      ),
+    )
+
+    // When
+    webTestClient.post()
+      .uri(SYNC_MIGRATION_CREATE_IMPRISONMENT_STATUSES_URI_TEMPLATE, prisonNumber)
+      .headers(setAuthorisation(roles = listOf("ROLE_LEGAL_STATUS__SYNC__RW")))
+      .withBody(requestBody)
+      .exchange()
+      .expectStatus()
+      .isCreated
+
+    // Then
+    assertThat(offenderImprisonmentStatusRepository.getAllByPrisonNumber(prisonNumber)).hasSize(2)
+    messagingHelper.assertNoOutboundEventsPublished()
   }
 }

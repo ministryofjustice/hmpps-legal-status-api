@@ -4,6 +4,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.aValidReference
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.AdditionalInformation.ChargeAdditionalInformation
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.AdditionalInformation.CourtCaseAdditionalInformation
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.AdditionalInformation.ImprisonmentStatusChangedAdditionalInformation
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.AdditionalInformation.ImprisonmentStatusCreatedAdditionalInformation
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.AdditionalInformation.SentenceAdditionalInformation
 import java.util.UUID
 
@@ -50,5 +51,13 @@ fun aValidCourtCaseAdditionalInformation(
   source: MessageSource = MessageSource.NOMIS,
 ): CourtCaseAdditionalInformation = CourtCaseAdditionalInformation(
   courtCaseId = courtChargeId,
+  source = source,
+)
+
+fun aValidImprisonmentStatusCreatedAdditionalInformation(
+  imprisonmentStatusId: UUID = aValidReference(),
+  source: MessageSource = MessageSource.NOMIS,
+): ImprisonmentStatusCreatedAdditionalInformation = ImprisonmentStatusCreatedAdditionalInformation(
+  imprisonmentStatusId = imprisonmentStatusId,
   source = source,
 )

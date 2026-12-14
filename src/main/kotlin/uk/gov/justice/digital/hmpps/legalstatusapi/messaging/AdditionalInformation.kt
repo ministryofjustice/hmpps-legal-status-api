@@ -52,4 +52,16 @@ sealed class AdditionalInformation {
     val courtCaseId: UUID,
     val source: MessageSource,
   ) : AdditionalInformation()
+
+  /**
+   * Additional Information for IMPRISONMENT_STATUS_CREATED (imprisonment-status.created) HMPPS Domain Event, which this
+   * service emits.
+   *
+   * [source] tells consumers where the record came from. The Sync service ignores events with source NOMIS, so that it
+   * does not write a NOMIS record back to NOMIS.
+   */
+  data class ImprisonmentStatusCreatedAdditionalInformation(
+    val imprisonmentStatusId: UUID,
+    val source: MessageSource,
+  ) : AdditionalInformation()
 }
