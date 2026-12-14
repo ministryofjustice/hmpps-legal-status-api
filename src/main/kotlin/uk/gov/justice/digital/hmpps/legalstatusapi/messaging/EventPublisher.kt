@@ -52,12 +52,20 @@ class EventPublisher(
   private fun publishEvent(event: HmppsDomainEvent) {
     log.info("Publishing event of type ${event.eventType} for person reference ${event.personReference.identifiers}")
     eventTopic.snsClient.publish(
-      PublishRequest.builder()
-        .topicArn(eventTopic.arn)
-        .message(jsonMapper.writeValueAsString(event))
-        .eventTypeMessageAttributes(event.eventType.toString())
-        .build()
+      event.toPublishRequest(eventTopic.arn, jsonMapper)
         .also { log.info("Published event $event to outbound topic") },
     ).get()
   }
 }
+
+/**
+ * Builds the SNS [PublishRequest] for a domain event.
+ *
+ * The `eventType` message attribute is the wire value (e.g. `sentence.inserted`), not the enum name. Subscribers filter
+ * on this attribute, so the enum name would not match any filter.
+ */
+internal fun HmppsDomainEvent.toPublishRequest(topicArn: String, jsonMapper: JsonMapper): PublishRequest = PublishRequest.builder()
+  .topicArn(topicArn)
+  .message(jsonMapper.writeValueAsString(this))
+  .eventTypeMessageAttributes(eventType.eventType)
+  .build()
