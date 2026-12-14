@@ -15,6 +15,7 @@ import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.given
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.dao.OptimisticLockingFailureException
 import org.springframework.transaction.PlatformTransactionManager
@@ -26,6 +27,8 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSys
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.anOffenderImprisonmentStatusEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertThat
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.ImprisonmentStatusCreatedEvent
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.MessageSource
 import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncCreateImprisonmentStatusRequest
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.aSyncMigrationImprisonmentStatusRequest
@@ -46,9 +49,12 @@ class ImprisonmentStatusSyncServiceTest {
 
   private val transactionManager: PlatformTransactionManager = mock()
 
+  private val applicationEventPublisher: ApplicationEventPublisher = mock()
+
   private val service = ImprisonmentStatusSyncService(
     offenderImprisonmentStatusRepository,
     TransactionTemplate(transactionManager),
+    applicationEventPublisher,
   )
 
   @BeforeEach
@@ -105,6 +111,14 @@ class ImprisonmentStatusSyncServiceTest {
         .wasCreatedAt(LocalDateTime.parse("2026-01-10T09:30:00"))
         .wasUpdatedBy("UPDATER")
         .wasUpdatedAt(LocalDateTime.parse("2026-01-11T10:45:00"))
+
+      verify(applicationEventPublisher).publishEvent(
+        ImprisonmentStatusCreatedEvent(
+          imprisonmentStatusId = generatedId,
+          prisonNumber = "A1234BC",
+          source = MessageSource.NOMIS,
+        ),
+      )
     }
 
     @Test
@@ -116,6 +130,7 @@ class ImprisonmentStatusSyncServiceTest {
       // When / Then
       assertThatThrownBy { service.createImprisonmentStatus(aSyncCreateImprisonmentStatusRequest()) }
         .isInstanceOf(DataIntegrityViolationException::class.java)
+      verify(applicationEventPublisher, never()).publishEvent(any<Any>())
     }
   }
 
@@ -344,6 +359,7 @@ class ImprisonmentStatusSyncServiceTest {
       // Then
       verify(offenderImprisonmentStatusRepository).deleteAllByPrisonNumber(prisonNumber)
       verify(offenderImprisonmentStatusRepository, times(2)).save(any<OffenderImprisonmentStatusEntity>())
+      verify(applicationEventPublisher, never()).publishEvent(any<Any>())
 
       assertThat(actual)
         .hasNumberOfCreatedIdMappings(2)
