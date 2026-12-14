@@ -90,8 +90,22 @@ class SyncCreateImprisonmentStatusTest : IntegrationTestBase() {
     val actual = response.responseBody.blockFirst()
     assertThat(actual)
       .hasStatus(400)
-      .hasUserMessageContaining("Validation failures")
-      .hasDeveloperMessageContaining("400 BAD_REQUEST Validation failures")
+      .hasUserMessage(
+        """
+        |Validation failures: 
+        |prisonId must match "^[A-Z]{3,6}$"
+        |prisonNumber must match "^[A-Z]\d{4}[A-Z]{2}$"
+        |
+        """.trimMargin(),
+      )
+      .hasDeveloperMessage(
+        """
+        |400 BAD_REQUEST Validation failures: 
+        |prisonId must match "^[A-Z]{3,6}$"
+        |prisonNumber must match "^[A-Z]\d{4}[A-Z]{2}$"
+        |
+        """.trimMargin(),
+      )
   }
 
   @Test
@@ -114,7 +128,7 @@ class SyncCreateImprisonmentStatusTest : IntegrationTestBase() {
     val actual = response.responseBody.blockFirst()
     assertThat(actual)
       .hasStatus(400)
-      .hasUserMessage("Validation failure: Unknown Imprisonment Status [NOT_A_STATUS]. Status must be a valid NOMIS Imprisonment Status value")
+      .hasUserMessage("Validation failure: status must be a valid NOMIS Imprisonment Status value")
     assertThat(offenderImprisonmentStatusRepository.count()).isZero()
   }
 
@@ -160,6 +174,58 @@ class SyncCreateImprisonmentStatusTest : IntegrationTestBase() {
     assertThatEntity(saved)
       .isForPrisonNumber("A1234BC")
       .hasPrisonId("BXI")
+      .hasImprisonmentStatus("SENT03")
+      .hasSource(SourceSystem.LEGACY)
+      .hasComment("A comment")
+      .wasCreatedBy("CREATOR")
+      .wasCreatedAt(LocalDateTime.parse("2026-07-15T09:30:00.123456"))
+      .wasUpdatedBy("UPDATER")
+      .wasUpdatedAt(LocalDateTime.parse("2026-07-16T10:45:00"))
+    assertThat(offenderImprisonmentStatusRepository.count()).isOne()
+  }
+
+  @Test
+  fun `should save and return created Imprisonment Status given prisoner is in the ghost prison ID`() {
+    // Given
+    val requestBody = aSyncCreateImprisonmentStatusRequest(
+      prisonNumber = "A1234BC",
+      prisonId = "ZZGHI",
+      status = "SENT03",
+      comment = "A comment",
+      createdBy = "CREATOR",
+      createdAt = LocalDateTime.parse("2026-07-15T09:30:00.123456"),
+      updatedBy = "UPDATER",
+      updatedAt = LocalDateTime.parse("2026-07-16T10:45:00"),
+    )
+
+    // When
+    val response = webTestClient.post()
+      .uri(SYNC_CREATE_IMPRISONMENT_STATUS_URI_TEMPLATE)
+      .headers(setAuthorisation(roles = listOf("ROLE_LEGAL_STATUS__SYNC__RW")))
+      .withBody(requestBody)
+      .contentType(APPLICATION_JSON)
+      .exchange()
+      .expectStatus()
+      .isCreated
+      .returnResult<ImprisonmentStatusResponse>()
+
+    // Then
+    val actual = response.responseBody.blockFirst()!!
+    assertThat(actual)
+      .isForPrisonNumber("A1234BC")
+      .hasPrisonId("ZZGHI")
+      .hasStatus("SENT03")
+      .hasSource(ApiSourceSystem.LEGACY)
+      .hasComment("A comment")
+      .wasCreatedBy("CREATOR")
+      .wasCreatedAt(LocalDateTime.parse("2026-07-15T09:30:00.123456"))
+      .wasUpdatedBy("UPDATER")
+      .wasUpdatedAt(LocalDateTime.parse("2026-07-16T10:45:00"))
+
+    val saved = offenderImprisonmentStatusRepository.findById(actual.id).orElse(null)
+    assertThatEntity(saved)
+      .isForPrisonNumber("A1234BC")
+      .hasPrisonId("ZZGHI")
       .hasImprisonmentStatus("SENT03")
       .hasSource(SourceSystem.LEGACY)
       .hasComment("A comment")
