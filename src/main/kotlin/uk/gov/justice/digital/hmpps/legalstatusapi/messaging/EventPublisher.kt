@@ -6,11 +6,13 @@ import org.springframework.web.util.UriComponentsBuilder
 import software.amazon.awssdk.services.sns.model.PublishRequest
 import tools.jackson.databind.json.JsonMapper
 import uk.gov.justice.digital.hmpps.legalstatusapi.config.properties.ServiceProperties
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.AdditionalInformation.ImprisonmentStatusCreatedAdditionalInformation
 import uk.gov.justice.hmpps.sqs.HmppsQueueService
 import uk.gov.justice.hmpps.sqs.HmppsTopic
 import uk.gov.justice.hmpps.sqs.eventTypeMessageAttributes
 import java.time.Clock
 import java.time.Instant
+import java.util.UUID
 
 private val log = KotlinLogging.logger {}
 
@@ -22,6 +24,25 @@ class EventPublisher(
   private val clock: Clock,
 ) {
   private val eventTopic by lazy { hmppsQueueService.findByTopicId("domainevents") as HmppsTopic }
+
+  /**
+   * Publishes an [EventType.IMPRISONMENT_STATUS_CREATED] event. The `detailUrl` points to the public
+   * `GET /imprisonment-status/{imprisonmentStatusId}` endpoint.
+   *
+   * Call this only after the transaction that saved the record has committed. Otherwise consumers can get an event for
+   * a record that does not exist.
+   */
+  fun publishImprisonmentStatusCreated(imprisonmentStatusId: UUID, prisonNumber: String, source: MessageSource) = createAndPublishEvent(
+    prisonNumber = prisonNumber,
+    occurredAt = Instant.now(clock),
+    eventType = EventType.IMPRISONMENT_STATUS_CREATED,
+    description = "An imprisonment status record has been created",
+    detailUrl = constructDetailUrl("/imprisonment-status/$imprisonmentStatusId"),
+    additionalInformation = ImprisonmentStatusCreatedAdditionalInformation(
+      imprisonmentStatusId = imprisonmentStatusId,
+      source = source,
+    ),
+  )
 
   private fun constructDetailUrl(detailPath: String): String = UriComponentsBuilder.fromUri(serviceProperties.baseUrl)
     .path(detailPath)

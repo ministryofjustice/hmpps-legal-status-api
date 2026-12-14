@@ -6,6 +6,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.CHARGE_IN
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.CHARGE_UPDATED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.COURT_CASE_UPDATED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.IMPRISONMENT_STATUS_CHANGED
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.IMPRISONMENT_STATUS_CREATED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_DELETED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_INSERTED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_UPDATED
@@ -27,6 +28,7 @@ fun aValidHmppsDomainEventsSqsMessage(
       SENTENCE_INSERTED, SENTENCE_DELETED, SENTENCE_UPDATED -> aValidSentenceAdditionalInformation()
       CHARGE_INSERTED, CHARGE_DELETED, CHARGE_UPDATED -> aValidChargeAdditionalInformation()
       COURT_CASE_UPDATED -> aValidCourtCaseAdditionalInformation()
+      IMPRISONMENT_STATUS_CREATED -> aValidImprisonmentStatusCreatedAdditionalInformation()
     },
 ): SqsMessage = SqsMessage(
   type = "Notification",
