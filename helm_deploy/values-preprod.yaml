@@ -2,7 +2,7 @@
 # Per environment values which override defaults in hmpps-legal-status-api/values.yaml
 
 generic-service:
-  replicaCount: 2
+  replicaCount: 4
 
   ingress:
     host: legal-status-api-preprod.hmpps.service.justice.gov.uk

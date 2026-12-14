@@ -10,7 +10,7 @@ import kotlin.reflect.KClass
 @Retention(AnnotationRetention.RUNTIME)
 @Constraint(validatedBy = [IsValidNomisImprisonmentStatusValidator::class])
 annotation class IsValidNomisImprisonmentStatus(
-  val message: String = $$"Unknown Imprisonment Status [${validatedValue}]. Status must be a valid NOMIS Imprisonment Status value",
+  val message: String = "must be a valid NOMIS Imprisonment Status value",
   val required: Boolean = false,
   val groups: Array<KClass<*>> = [],
   val payload: Array<KClass<out Payload>> = [],
