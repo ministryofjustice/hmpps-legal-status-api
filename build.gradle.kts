@@ -75,6 +75,14 @@ tasks.named<Jar>("jar") {
   enabled = true
 }
 
+tasks.register<Test>("initialiseDatabase") {
+  val integrationTest = tasks.named<Test>("integrationTest").get()
+  testClassesDirs = integrationTest.testClassesDirs
+  classpath = integrationTest.classpath
+  include("**/InitialiseDatabase.class")
+  onlyIf { gradle.startParameter.taskNames.contains("initialiseDatabase") }
+}
+
 tasks.named("check") {
   dependsOn("integrationTest")
 }

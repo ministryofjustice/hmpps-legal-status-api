@@ -1,0 +1,15 @@
+version: "1"
+services:
+  db:
+    image: postgres:19
+    networks:
+      - hmpps
+    container_name: legal-status-db
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_PASSWORD=admin_password
+      - POSTGRES_USER=admin
+      - POSTGRES_DB=hmpps-legal-status-db
+networks:
+  hmpps:
