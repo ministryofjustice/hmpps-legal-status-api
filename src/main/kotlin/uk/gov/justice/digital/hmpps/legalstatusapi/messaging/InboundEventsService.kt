@@ -7,6 +7,7 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.CHARGE_IN
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.CHARGE_UPDATED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.COURT_CASE_UPDATED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.IMPRISONMENT_STATUS_CHANGED
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.IMPRISONMENT_STATUS_CREATED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_DELETED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_INSERTED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_UPDATED
@@ -38,6 +39,11 @@ class InboundEventsService(
       COURT_CASE_UPDATED,
       -> {
         remandAndSentencingEventHandler.handle(domainEvent)
+      }
+
+      // This service emits this event. Our queue does not subscribe to it, so this branch is a safety net only.
+      IMPRISONMENT_STATUS_CREATED -> {
+        log.info { "Ignoring inbound event $eventType: this service emits it" }
       }
     }
   }

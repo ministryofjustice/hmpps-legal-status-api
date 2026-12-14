@@ -187,7 +187,7 @@ class SyncUpdateImprisonmentStatusTest : IntegrationTestBase() {
     val actual = response.responseBody.blockFirst()
     assertThat(actual)
       .hasStatus(400)
-      .hasUserMessage("Validation failure: Unknown Imprisonment Status [NOT_A_STATUS]. Status must be a valid NOMIS Imprisonment Status value")
+      .hasUserMessage("Validation failure: status must be a valid NOMIS Imprisonment Status value")
 
     val saved = offenderImprisonmentStatusRepository.findById(existing.id!!).orElseThrow()
     assertThatEntity(saved)

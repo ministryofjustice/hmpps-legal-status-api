@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus.NOT_FOUND
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.security.access.AccessDeniedException
+import org.springframework.validation.FieldError
 import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -136,24 +137,31 @@ private fun Exception.devMessage(): String {
   return "${this::class.simpleName}: $sentryId"
 }
 
-private fun List<MessageSourceResolvable>.mapErrors() = map { it.defaultMessage!! }.distinct().sorted().let {
-  val validationFailure = "Validation failure"
-  val message = if (it.size > 1) {
-    """
-    |${validationFailure}s: 
-    |${it.joinToString(System.lineSeparator())}
-    |
-    """.trimMargin()
+private fun List<MessageSourceResolvable>.mapErrors() = map {
+  if (it is FieldError) {
+    "${it.field} ${it.defaultMessage}"
   } else {
-    "$validationFailure: ${it.joinToString(System.lineSeparator())}"
+    it.defaultMessage!!
   }
-  ResponseEntity
-    .status(BAD_REQUEST)
-    .body(
-      ErrorResponse(
-        status = BAD_REQUEST.value(),
-        userMessage = message,
-        developerMessage = "400 BAD_REQUEST $message",
-      ),
-    )
 }
+  .distinct().sorted().let {
+    val validationFailure = "Validation failure"
+    val message = if (it.size > 1) {
+      """
+      |${validationFailure}s: 
+      |${it.joinToString(System.lineSeparator())}
+      |
+      """.trimMargin()
+    } else {
+      "$validationFailure: ${it.joinToString(System.lineSeparator())}"
+    }
+    ResponseEntity
+      .status(BAD_REQUEST)
+      .body(
+        ErrorResponse(
+          status = BAD_REQUEST.value(),
+          userMessage = message,
+          developerMessage = "400 BAD_REQUEST $message",
+        ),
+      )
+  }

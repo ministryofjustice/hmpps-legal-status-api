@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.legalstatusapi.service.sync
 import jakarta.persistence.EntityNotFoundException
 import jakarta.validation.ValidationException
 import mu.KotlinLogging
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -11,6 +12,8 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.Offen
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.replaceWith
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toImprisonmentStatusResponse
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.ImprisonmentStatusCreatedEvent
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.MessageSource
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusIdMapping
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusResponse
 import uk.gov.justice.digital.hmpps.legalstatusapi.resource.model.ImprisonmentStatusesResponse
@@ -32,10 +35,14 @@ private val log = KotlinLogging.logger {}
 class ImprisonmentStatusSyncService(
   private val offenderImprisonmentStatusRepository: OffenderImprisonmentStatusRepository,
   private val transactionTemplate: TransactionTemplate,
+  private val applicationEventPublisher: ApplicationEventPublisher,
 ) {
 
   /**
    * Creates an Imprisonment Status from NOMIS and returns the saved record with its new DPS ID.
+   *
+   * It raises an [ImprisonmentStatusCreatedEvent] with source NOMIS. After the transaction commits, the listener
+   * publishes the `imprisonment-status.created` domain event. If the transaction rolls back, no event goes out.
    *
    * @throws ValidationException if the status value is not in IMPRISONMENT_STATUS
    */
@@ -43,6 +50,13 @@ class ImprisonmentStatusSyncService(
   fun createImprisonmentStatus(request: SyncCreateImprisonmentStatusRequest): ImprisonmentStatusResponse {
     val saved = offenderImprisonmentStatusRepository.save(request.toEntity())
     log.info { "Created Imprisonment Status [${saved.id}] from sync for prisoner [${saved.prisonNumber}]" }
+    applicationEventPublisher.publishEvent(
+      ImprisonmentStatusCreatedEvent(
+        imprisonmentStatusId = saved.id!!,
+        prisonNumber = saved.prisonNumber,
+        source = MessageSource.NOMIS,
+      ),
+    )
     return saved.toImprisonmentStatusResponse()
   }
 
@@ -95,6 +109,8 @@ class ImprisonmentStatusSyncService(
    *
    * The entire process if performed in a single transaction, allowing everything to be rolled back if any part of the
    * process fails.
+   *
+   * This method must not raise [ImprisonmentStatusCreatedEvent]. Migration does not emit domain events (IS-234).
    *
    * @throws SyncMigrationBulkCreateException if the process fails
    */
