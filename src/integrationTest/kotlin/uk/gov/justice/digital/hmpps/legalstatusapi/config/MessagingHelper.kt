@@ -1,5 +1,8 @@
 package uk.gov.justice.digital.hmpps.legalstatusapi.config
 
+import org.awaitility.kotlin.await
+import org.awaitility.kotlin.matches
+import org.awaitility.kotlin.untilCallTo
 import software.amazon.awssdk.services.sqs.model.PurgeQueueRequest
 import software.amazon.awssdk.services.sqs.model.ReceiveMessageRequest
 import software.amazon.awssdk.services.sqs.model.SendMessageRequest
@@ -12,6 +15,7 @@ import uk.gov.justice.hmpps.sqs.HmppsQueueService
 import uk.gov.justice.hmpps.sqs.MissingQueueException
 import uk.gov.justice.hmpps.sqs.MissingTopicException
 import uk.gov.justice.hmpps.sqs.countAllMessagesOnQueue
+import java.time.Duration
 
 class MessagingHelper(
   val hmppsQueueService: HmppsQueueService,
@@ -82,6 +86,14 @@ class MessagingHelper(
         rawJson = rawEvent,
       )
     }
+  }
+
+  /**
+   * Asserts that no event reaches the outbound events test queue during [period]. A publish is asynchronous, so a
+   * single check straight after the HTTP call would not prove anything.
+   */
+  fun assertNoOutboundEventsPublished(period: Duration = Duration.ofSeconds(2)) {
+    await.during(period).atMost(period.plusSeconds(2)) untilCallTo { messagesOnOutboundEventsQueue() } matches { it == 0 }
   }
 
   fun messagesOnDomainEventsDlq(): Int = domainEventsQueueDlqClient!!.countAllMessagesOnQueue(domainEventsQueue.dlqUrl!!).get()

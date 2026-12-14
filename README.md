@@ -188,13 +188,48 @@ by the namespace definitions in Cloud Platform). The domain event types that it 
 | charge.inserted | Remand And Sentencing | Emitted by RaS when prisoner charge data has changed, used to trigger the recalculation of Imprisonment Status for the prisoner |
 | charge.deleted | Remand And Sentencing | Emitted by RaS when prisoner charge data has changed, used to trigger the recalculation of Imprisonment Status for the prisoner |
 | charge.updated | Remand And Sentencing | Emitted by RaS when prisoner charge data has changed, used to trigger the recalculation of Imprisonment Status for the prisoner |
+| court-case.updated | Remand And Sentencing | Emitted by RaS when prisoner court case data has changed, used to trigger the recalculation of Imprisonment Status for the prisoner |
+| prison-offender-events.prisoner.imprisonment-status-changed | prison-offender-events (NOMIS) | Emitted when NOMIS changes the imprisonment status of a booking. The service logs the NOMIS status for comparison |
 
 ### Messages emitted
 
-The service emits the following HMPPS Domain Events:
+The service publishes HMPPS Domain Events to the HMPPS domain events SNS topic (topic ID `domainevents`). It uses
+`EventPublisher` to publish them. It emits the following event types:
 
-| Event type | Reason |
-|------------|--------|
+| Event type | When | Reason |
+|-----------------------------|------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| imprisonment-status.created | The Sync service creates one record (`POST /sync/imprisonment-status`) | Tells other services that a new Imprisonment Status record exists |
+
+Rules for `imprisonment-status.created`:
+
+- The service publishes the event only after the database transaction commits. If the transaction rolls back, there
+  is no event.
+- The migration endpoint (`POST /sync/migration/{prisonNumber}`) does not publish events.
+- `additionalInformation.source` is `NOMIS` (from the Sync service) or `DPS`. The Sync service ignores events with
+  source `NOMIS`. This stops it writing the record back to NOMIS.
+- `detailUrl` points to `GET /imprisonment-status/{imprisonmentStatusId}`. The base of the URL comes from
+  `SERVICE_BASE_URL`.
+- If the publish fails, the service logs the error and sends it to Sentry. The HTTP response stays `201`, because the
+  record is already saved.
+
+Example message:
+
+```json
+{
+  "eventType": "imprisonment-status.created",
+  "version": 1,
+  "description": "An imprisonment status record has been created",
+  "detailUrl": "https://legal-status-api-dev.hmpps.service.justice.gov.uk/imprisonment-status/3f6c2b1e-8f0a-4c55-9a43-1b2c3d4e5f60",
+  "occurredAt": "2026-12-11T11:14:04.123Z",
+  "personReference": { "identifiers": [ { "type": "NOMS", "value": "A1234BC" } ] },
+  "additionalInformation": {
+    "imprisonmentStatusId": "3f6c2b1e-8f0a-4c55-9a43-1b2c3d4e5f60",
+    "source": "NOMIS"
+  }
+}
+```
+
+You can see the events in the dev environment at https://offender-events-ui-dev.prison.service.justice.gov.uk/messages.
 
 ### Environment variables
 
@@ -206,6 +241,7 @@ The following environment variables are required in order for the app to start:
 |----------------|--------------------------------------------|
 | SERVER_PORT    | The port that the application will run on  |
 | HMPPS_AUTH_URL | The URL for OAuth 2.0 authorisation server |
+| SERVICE_BASE_URL | The public URL of this service. The service uses it to make the `detailUrl` in the domain events that it emits |
 
 #### Database
 
