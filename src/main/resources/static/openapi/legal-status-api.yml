@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Legal Status API
-  version: '0.0.10'
+  version: '0.0.11'
   summary: Legal Status API
   description: | 
     REST API documentation for the HMPPS Legal Status service.
@@ -354,6 +354,8 @@ components:
           type: string
           description: The Imprisonment Status value
           example: 'SENT03'
+          x-field-extra-annotation:
+            - '@field:uk.gov.justice.digital.hmpps.legalstatusapi.resource.validator.IsValidNomisImprisonmentStatus'
         comment:
           type: string
           maxLength: 240
@@ -419,6 +421,8 @@ components:
           type: string
           description: The Imprisonment Status value
           example: 'SENT03'
+          x-field-extra-annotation:
+            - '@field:uk.gov.justice.digital.hmpps.legalstatusapi.resource.validator.IsValidNomisImprisonmentStatus'
         source:
           $ref: '#/components/schemas/SourceSystem'
           description: The source system that originally created this record.
