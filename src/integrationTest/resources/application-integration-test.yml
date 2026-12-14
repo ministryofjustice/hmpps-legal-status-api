@@ -8,6 +8,8 @@ spring:
     properties:
       hibernate:
         generate_statistics: true
+  datasource:
+    url: 'jdbc:postgresql://${DB_SERVER:localhost:5432}/${DB_NAME:hmpps-legal-status-db}?currentSchema=public&user=${DB_USER:admin}&password=${DB_PASS:admin_password}&sslmode=disable'
   cache:
     type: none
 
