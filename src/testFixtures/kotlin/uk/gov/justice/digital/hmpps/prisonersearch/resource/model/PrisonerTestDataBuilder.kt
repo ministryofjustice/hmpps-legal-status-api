@@ -5,10 +5,12 @@ import java.time.LocalDate
 
 fun aValidPrisoner(
   prisonNumber: String = randomValidPrisonNumber(),
+  prisonId: String? = "BXI",
   receptionDate: LocalDate? = LocalDate.now().minusMonths(6),
   imprisonmentStatus: String? = "AFIXED",
 ): Prisoner = Prisoner(
   prisonerNumber = prisonNumber,
+  prisonId = prisonId,
   receptionDate = receptionDate,
   imprisonmentStatus = imprisonmentStatus,
 )

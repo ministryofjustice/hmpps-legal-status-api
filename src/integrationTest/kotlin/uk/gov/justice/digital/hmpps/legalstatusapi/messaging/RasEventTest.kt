@@ -54,6 +54,7 @@ class RasEventTest : IntegrationTestBase() {
     imprisonmentStatusMismatchRepository.deleteAll()
 
     stubGetTokenFromHmppsAuth()
+    stubNomisFeatureToggleOn()
 
     prisonNumber = randomValidPrisonNumber()
     val prisoner = aValidPrisoner(prisonNumber)

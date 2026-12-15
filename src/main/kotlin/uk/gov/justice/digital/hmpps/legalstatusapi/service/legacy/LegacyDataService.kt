@@ -13,6 +13,9 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.client.prisonersearch.Prisone
 import uk.gov.justice.digital.hmpps.legalstatusapi.client.remandandsentencing.RemandAndSentencingApiClient
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.ImprisonmentStatusCalculatedAtEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.ImprisonmentStatusCalculatedAtRepository
+import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
+import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toEntity
+import uk.gov.justice.digital.hmpps.legalstatusapi.service.FeatureToggleService
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy.NotCalculatedReason.CURRENT_PERIOD_OF_CUSTODY_CONCLUDED
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy.NotCalculatedReason.NO_RAS_CHARGES
 import uk.gov.justice.digital.hmpps.personlocation.resource.model.PeriodOfCustody
@@ -39,6 +42,7 @@ const val NOT_CALCULATED = "NOT_CALCULATED"
 class LegacyDataService(
   @param:Value("\${imprisonment-status.duration-before-recalculation-required:10s}") private val durationBeforeRecalculationRequired: Duration,
   private val imprisonmentStatusCalculatedAtRepository: ImprisonmentStatusCalculatedAtRepository,
+  private val offenderImprisonmentStatusRepository: OffenderImprisonmentStatusRepository,
   private val prisonerSearchApiClient: PrisonerSearchApiClient,
   private val personLocationApiClient: PersonLocationApiClient,
   private val remandAndSentencingApiClient: RemandAndSentencingApiClient,
@@ -47,6 +51,7 @@ class LegacyDataService(
   private val imprisonmentStatusCalculator: ImprisonmentStatusCalculator,
   private val jsonMapper: JsonMapper,
   private val transactionTemplate: TransactionTemplate,
+  private val featureToggleService: FeatureToggleService,
 ) {
 
   /**
@@ -95,7 +100,8 @@ class LegacyDataService(
    * @return The calculation, its inputs, and the NOMIS Imprisonment Status. The calculation is null if RaS returned no
    *   charges (step 3.1).
    * @throws DataAccessException subclasses when creating or updating the Imprisonment Status Calculated At,
-   *   typically caused by multiple threads/consumers trying to update the record at the same time.
+   *   typically caused by multiple threads/consumers trying to update the record at the same time; or when saving the
+   *   calculated Imprisonment Status. If that save fails, the lock record is released so that the calculation can be retried.
    * @throws RecentImprisonmentStatusExistsException
    */
   fun calculate(prisonNumber: String): LegacyImprisonmentStatusResult {
@@ -146,6 +152,25 @@ class LegacyDataService(
       log.info { "Released the Imprisonment Status Calculated At lock for [$prisonNumber] as the Imprisonment Status was not calculated" }
     }
 
+    if (result.calculation != null) {
+      try {
+        // The toggle check is inside the try because it calls Prison API. If that call throws, the lock record must be released.
+        if (featureToggleService.isLegalStatusEnabledIn(result.prisonId)) {
+          transactionTemplate.execute {
+            offenderImprisonmentStatusRepository.save(
+              result.calculation.toEntity(prisonNumber, prisonId = result.prisonId),
+            )
+          }
+        }
+      } catch (e: Exception) {
+        // Catch every exception, not only TransactionException. A constraint violation is a DataAccessException, for example.
+        // If the lock record is not released, the retry is skipped as a recent calculation and the status is lost.
+        releaseCalculatedAt(prisonNumber, previousCalculatedAt)
+        log.error { "Error saving Imprisonment Status entity for [$prisonNumber]. Everything rolled back" }
+        throw e
+      }
+    }
+
     return result
   }
 
@@ -167,6 +192,7 @@ class LegacyDataService(
       log.warn { "Current Period of Custody concluded at [${periodOfCustody.concludedAt}] for prisoner [$prisonNumber], bookingId [${prisoner.bookingId}]). Imprisonment Status not calculated. NOMIS Imprisonment Status is [${prisoner.imprisonmentStatus}]" }
       return LegacyImprisonmentStatusResult(
         prisonNumber = prisonNumber,
+        prisonId = prisoner.prisonId!!,
         notCalculatedReason = CURRENT_PERIOD_OF_CUSTODY_CONCLUDED,
         nomisImprisonmentStatus = prisoner.imprisonmentStatus,
         receptionDate = prisoner.receptionDate,
@@ -193,6 +219,7 @@ class LegacyDataService(
       log.warn { "RaS returned no charges for prisoner [$prisonNumber] (fromDate [${chargesWindowStart ?: "none"}], toDate [${LocalDate.now(clock)}], bookingId [${prisoner.bookingId}]). Imprisonment Status not calculated. NOMIS Imprisonment Status is [${prisoner.imprisonmentStatus}]" }
       return LegacyImprisonmentStatusResult(
         prisonNumber = prisonNumber,
+        prisonId = prisoner.prisonId!!,
         notCalculatedReason = NO_RAS_CHARGES,
         nomisImprisonmentStatus = prisoner.imprisonmentStatus,
         receptionDate = prisoner.receptionDate,
@@ -213,6 +240,7 @@ class LegacyDataService(
 
     return LegacyImprisonmentStatusResult(
       prisonNumber = prisonNumber,
+      prisonId = prisoner.prisonId!!,
       nomisImprisonmentStatus = prisoner.imprisonmentStatus,
       receptionDate = prisoner.receptionDate,
       previousPeriodConcludedAt = periodOfCustody?.previousPeriod?.concludedAt,
