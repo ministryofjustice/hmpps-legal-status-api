@@ -21,6 +21,7 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.verifyNoMoreInteractions
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.SimpleTransactionStatus
@@ -41,6 +42,8 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertTha
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.legacy.entity.ImprisonmentStatus
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.ImprisonmentStatusCalculatedAtRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.ImprisonmentStatusCreatedEvent
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.MessageSource
 import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.FeatureToggleService
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy.NotCalculatedReason.CURRENT_PERIOD_OF_CUSTODY_CONCLUDED
@@ -94,6 +97,10 @@ class LegacyDataServiceTest {
 
   private val featureToggleService: FeatureToggleService = mock()
 
+  private val applicationEventPublisher: ApplicationEventPublisher = mock()
+
+  private val savedImprisonmentStatusId = UUID.randomUUID()
+
   private val legacyDataService = LegacyDataService(
     durationBeforeRecalculationRequired,
     imprisonmentStatusCalculatedAtRepository,
@@ -107,6 +114,7 @@ class LegacyDataServiceTest {
     jsonMapper,
     TransactionTemplate(transactionManager),
     featureToggleService,
+    applicationEventPublisher,
   )
 
   @BeforeAll
@@ -129,6 +137,7 @@ class LegacyDataServiceTest {
       imprisonmentStatusCalculator,
       legacySentencingDataMapper,
       featureToggleService,
+      applicationEventPublisher,
     )
     given(personLocationApiClient.getLatestPeriodOfCustody(any())).willReturn(aValidPeriodOfCustody(previousPeriod = null))
   }
@@ -163,7 +172,7 @@ class LegacyDataServiceTest {
 
     given(featureToggleService.isLegalStatusEnabledIn(any())).willReturn(true)
     given(offenderImprisonmentStatusRepository.save(any<OffenderImprisonmentStatusEntity>()))
-      .willAnswer { it.getArgument(0) }
+      .willAnswer { it.getArgument<OffenderImprisonmentStatusEntity>(0).apply { id = savedImprisonmentStatusId } }
 
     // When
     val actual = legacyDataService.calculateImprisonmentStatus(prisonNumber)
@@ -192,6 +201,32 @@ class LegacyDataServiceTest {
       .hasPrisonId("LFI")
       .hasImprisonmentStatus("SENT03")
       .hasSource(SourceSystem.DPS)
+    verify(applicationEventPublisher).publishEvent(
+      ImprisonmentStatusCreatedEvent(
+        imprisonmentStatusId = savedImprisonmentStatusId,
+        prisonNumber = prisonNumber,
+        source = MessageSource.DPS,
+      ),
+    )
+  }
+
+  @Test
+  fun `should not save the Imprisonment Status or raise an event given the feature toggle is off for the prison`() {
+    // Given
+    val prisonNumber = randomValidPrisonNumber()
+    given(prisonerSearchApiClient.getPrisoner(any())).willReturn(aValidPrisoner(prisonNumber = prisonNumber, prisonId = "LFI"))
+    given(remandAndSentencingApiClient.getPrisonerCharges(any(), anyOrNull(), anyOrNull())).willReturn(aRasPrisonerCharges(aValidPersonCharge()))
+    given(legacySentencingDataMapper.fromPrisonerCharges(any())).willReturn(LegacySentencingData())
+    given(imprisonmentStatusCalculator.calculate(any())).willReturn(ImprisonmentStatusCalculation(ImprisonmentStatus.SENT03, "TH68010", CalculatedFrom.SENTENCE))
+    given(featureToggleService.isLegalStatusEnabledIn(any())).willReturn(false)
+
+    // When
+    val actual = legacyDataService.calculateImprisonmentStatus(prisonNumber)
+
+    // Then
+    assertThat(actual).isEqualTo("SENT03")
+    verify(featureToggleService).isLegalStatusEnabledIn("LFI")
+    verifyNoInteractions(offenderImprisonmentStatusRepository, applicationEventPublisher)
   }
 
   @Test
@@ -227,7 +262,7 @@ class LegacyDataServiceTest {
 
     given(featureToggleService.isLegalStatusEnabledIn(any())).willReturn(true)
     given(offenderImprisonmentStatusRepository.save(any<OffenderImprisonmentStatusEntity>()))
-      .willAnswer { it.getArgument(0) }
+      .willAnswer { it.getArgument<OffenderImprisonmentStatusEntity>(0).apply { id = savedImprisonmentStatusId } }
 
     // When
     val actual = legacyDataService.calculate(prisonNumber)
@@ -285,7 +320,7 @@ class LegacyDataServiceTest {
 
     given(featureToggleService.isLegalStatusEnabledIn(any())).willReturn(true)
     given(offenderImprisonmentStatusRepository.save(any<OffenderImprisonmentStatusEntity>()))
-      .willAnswer { it.getArgument(0) }
+      .willAnswer { it.getArgument<OffenderImprisonmentStatusEntity>(0).apply { id = savedImprisonmentStatusId } }
 
     // When
     val actual = legacyDataService.calculate(prisonNumber)
@@ -380,7 +415,7 @@ class LegacyDataServiceTest {
       assertThat(actual.sentencingData).isEqualTo(LegacySentencingData(sentences = emptyList(), unSentencedOffences = emptyList()))
       assertThat(jsonMapper.readTree(actual.rasData)).isEqualTo(jsonMapper.readTree("""{"personCharges": {"charges": []}, "sentenceTypeDetails": {}}"""))
       assertThat(actual.calculatedAt).isEqualTo(fixedTimestamp)
-      verifyNoInteractions(imprisonmentStatusCalculator, legacySentencingDataMapper)
+      verifyNoInteractions(imprisonmentStatusCalculator, legacySentencingDataMapper, applicationEventPublisher)
     }
 
     @Test
@@ -475,7 +510,7 @@ class LegacyDataServiceTest {
       assertThat(actual.sentencingData).isEqualTo(LegacySentencingData(sentences = emptyList(), unSentencedOffences = emptyList()))
       assertThat(jsonMapper.readTree(actual.rasData)).isEqualTo(jsonMapper.readTree("""{"personCharges": {"charges": []}, "sentenceTypeDetails": {}}"""))
       assertThat(actual.calculatedAt).isEqualTo(fixedTimestamp)
-      verifyNoInteractions(imprisonmentStatusCalculator, legacySentencingDataMapper)
+      verifyNoInteractions(imprisonmentStatusCalculator, legacySentencingDataMapper, applicationEventPublisher)
     }
 
     @Test
@@ -672,6 +707,7 @@ class LegacyDataServiceTest {
       assertThat(actual).isSameAs(exception)
       verify(imprisonmentStatusCalculatedAtRepository).save(any<ImprisonmentStatusCalculatedAtEntity>())
       verify(imprisonmentStatusCalculatedAtRepository).deleteById(prisonNumber)
+      verifyNoInteractions(applicationEventPublisher)
     }
 
     @Test
@@ -720,7 +756,7 @@ class LegacyDataServiceTest {
       // Then
       assertThat(actual).isSameAs(exception)
       verify(imprisonmentStatusCalculatedAtRepository).deleteById(prisonNumber)
-      verifyNoInteractions(offenderImprisonmentStatusRepository)
+      verifyNoInteractions(offenderImprisonmentStatusRepository, applicationEventPublisher)
     }
 
     private fun givenImprisonmentStatusIsCalculated(prisonNumber: String) {

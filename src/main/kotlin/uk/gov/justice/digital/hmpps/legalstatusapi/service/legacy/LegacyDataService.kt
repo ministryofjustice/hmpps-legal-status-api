@@ -2,6 +2,7 @@ package uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy
 
 import mu.KotlinLogging
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.dao.DataAccessException
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
@@ -15,6 +16,8 @@ import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.Imprisonm
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.ImprisonmentStatusCalculatedAtRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.mapper.toEntity
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.ImprisonmentStatusCreatedEvent
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.MessageSource
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.FeatureToggleService
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy.NotCalculatedReason.CURRENT_PERIOD_OF_CUSTODY_CONCLUDED
 import uk.gov.justice.digital.hmpps.legalstatusapi.service.legacy.NotCalculatedReason.NO_RAS_CHARGES
@@ -52,6 +55,7 @@ class LegacyDataService(
   private val jsonMapper: JsonMapper,
   private val transactionTemplate: TransactionTemplate,
   private val featureToggleService: FeatureToggleService,
+  private val applicationEventPublisher: ApplicationEventPublisher,
 ) {
 
   /**
@@ -84,6 +88,10 @@ class LegacyDataService(
    * 6. Return the Imprisonment Status from the Imprisonment Status Mapping record (or UNKNOWN)
    *
    * Steps 4 to 6 are implemented by [ImprisonmentStatusCalculator].
+   *
+   * If the status was calculated and the Legal Status feature toggle is on for the prison, the status is saved and an
+   * [ImprisonmentStatusCreatedEvent] with source DPS is raised. After the save transaction commits, the listener
+   * publishes the `imprisonment-status.created` domain event. If any part of the process fails, no event goes out.
    *
    * ASSUMPTION (IS-181): an empty list of charges from RaS is never valid. A prisoner in custody always has at least
    * one charge, so an empty response means that the RaS data is not complete yet (for example, RaS has not processed
@@ -157,8 +165,16 @@ class LegacyDataService(
         // The toggle check is inside the try because it calls Prison API. If that call throws, the lock record must be released.
         if (featureToggleService.isLegalStatusEnabledIn(result.prisonId)) {
           transactionTemplate.execute {
-            offenderImprisonmentStatusRepository.save(
+            val saved = offenderImprisonmentStatusRepository.save(
               result.calculation.toEntity(prisonNumber, prisonId = result.prisonId),
+            )
+            // Raise the event inside the transaction. Outside a transaction, Spring drops it without an error.
+            applicationEventPublisher.publishEvent(
+              ImprisonmentStatusCreatedEvent(
+                imprisonmentStatusId = saved.id!!,
+                prisonNumber = saved.prisonNumber,
+                source = MessageSource.DPS,
+              ),
             )
           }
         }
