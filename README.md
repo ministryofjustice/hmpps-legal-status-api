@@ -198,19 +198,21 @@ The service publishes HMPPS Domain Events to the HMPPS domain events SNS topic (
 
 | Event type | When | Reason |
 |-----------------------------|------------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| imprisonment-status.created | The Sync service creates one record (`POST /sync/imprisonment-status`) | Tells other services that a new Imprisonment Status record exists |
+| imprisonment-status.created | The Sync service creates one record (`POST /sync/imprisonment-status`), or this service calculates and saves an Imprisonment Status after a Remand And Sentencing event | Tells other services that a new Imprisonment Status record exists |
 
 Rules for `imprisonment-status.created`:
 
 - The service publishes the event only after the database transaction commits. If the transaction rolls back, there
   is no event.
 - The migration endpoint (`POST /sync/migration/{prisonNumber}`) does not publish events.
-- `additionalInformation.source` is `NOMIS` (from the Sync service) or `DPS`. The Sync service ignores events with
-  source `NOMIS`. This stops it writing the record back to NOMIS.
+- The service does not publish an event if the calculation or the save fails, or if it does not save a record (for
+  example, when the `LEGAL_STATUS` feature toggle is off for the prison).
+- `additionalInformation.source` is `NOMIS` (from the Sync service) or `DPS` (this service calculated it). The Sync
+  service ignores events with source `NOMIS`. This stops it writing the record back to NOMIS.
 - `detailUrl` points to `GET /imprisonment-status/{imprisonmentStatusId}`. The base of the URL comes from
   `SERVICE_BASE_URL`.
-- If the publish fails, the service logs the error and sends it to Sentry. The HTTP response stays `201`, because the
-  record is already saved.
+- If the publish fails, the service logs the error and sends it to Sentry. It does not send the event again. The
+  record is already saved, so the HTTP response stays `201`, and the calculation does not fail.
 
 Example message:
 

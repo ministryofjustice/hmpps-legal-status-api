@@ -3,7 +3,9 @@ package uk.gov.justice.digital.hmpps.legalstatusapi.messaging.eventhandling
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowable
 import org.awaitility.kotlin.await
+import org.awaitility.kotlin.matches
 import org.awaitility.kotlin.untilAsserted
+import org.awaitility.kotlin.untilCallTo
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -13,15 +15,19 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.transaction.support.TransactionTemplate
 import uk.gov.justice.digital.hmpps.legalstatusapi.IntegrationTestBase
+import uk.gov.justice.digital.hmpps.legalstatusapi.client.prisonersearch.PrisonerNotFoundException
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.ImprisonmentStatusCalculatedAtEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.OffenderImprisonmentStatusEntity
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.SourceSystem
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.entity.assertThat
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.ImprisonmentStatusCalculatedAtRepository
 import uk.gov.justice.digital.hmpps.legalstatusapi.database.jpa.repository.OffenderImprisonmentStatusRepository
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.IMPRISONMENT_STATUS_CREATED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.EventType.SENTENCE_UPDATED
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.HmppsDomainEvent
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.MessageSource
 import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.aHmppsDomainEvent
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.aValidImprisonmentStatusCreatedAdditionalInformation
 import uk.gov.justice.digital.hmpps.legalstatusapi.randomValidPrisonNumber
 import uk.gov.justice.digital.hmpps.manageoffences.resource.model.OffenceSeverityRating
 import uk.gov.justice.digital.hmpps.personlocation.resource.model.aValidPeriodOfCustody
@@ -34,6 +40,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 import java.util.concurrent.CompletableFuture
+import uk.gov.justice.digital.hmpps.legalstatusapi.messaging.assertThat as assertThatEvent
 
 @ActiveProfiles("integration-test", "ticking-clock")
 class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
@@ -58,6 +65,7 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
 
   @BeforeEach
   fun beforeEach() {
+    messagingHelper.purgeOutboundEventsQueue()
     imprisonmentStatusCalculatedAtRepository.deleteAll()
     offenderImprisonmentStatusRepository.deleteAll()
 
@@ -203,6 +211,86 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
   }
 
   @Nested
+  inner class ImprisonmentStatusCreatedEventTests {
+    @Test
+    fun `should publish one event with source DPS given Imprisonment Status is calculated and saved`() {
+      // When
+      eventHandler.handle(event)
+
+      // Then
+      assertOneImprisonmentStatusCreatedEventPublished()
+    }
+
+    @Test
+    fun `should not publish an event given an API call fails`() {
+      // Given
+      // Prisoner Search has no stub for this prison number, so the API call fails
+      val unknownPrisonerEvent = aHmppsDomainEvent(
+        prisonNumber = randomValidPrisonNumber(),
+        eventType = SENTENCE_UPDATED,
+      )
+
+      // When
+      val actual = catchThrowable { eventHandler.handle(unknownPrisonerEvent) }
+
+      // Then
+      assertThat(actual).isInstanceOf(PrisonerNotFoundException::class.java)
+      assertNothingSavedAndNoEventPublished()
+    }
+
+    @Test
+    fun `should not publish an event given RaS returns no charges`() {
+      // Given
+      stubGetChargesFromRemandAndSentencingApi(
+        prisonNumber = prisonNumber,
+        fromDate = LocalDate.parse("2025-01-21"),
+        toDate = LocalDate.now(clock),
+        response = PersonCharges(emptyList()),
+      )
+
+      // When
+      eventHandler.handle(event)
+
+      // Then
+      assertNothingSavedAndNoEventPublished()
+    }
+
+    @Test
+    fun `should not publish an event given the feature toggle is off for the prison`() {
+      // Given
+      stubNomisFeatureToggle("LEGAL_STATUS", emptyList())
+
+      // When
+      eventHandler.handle(event)
+
+      // Then
+      assertNothingSavedAndNoEventPublished()
+    }
+
+    @Test
+    fun `should not publish an event given Imprisonment Status was calculated recently`() {
+      // Given
+      imprisonmentStatusCalculatedAtRepository.save(
+        ImprisonmentStatusCalculatedAtEntity(
+          prisonNumber = prisonNumber,
+          calculatedAt = LocalDateTime.now(clock).minus(1, ChronoUnit.SECONDS),
+        ),
+      )
+
+      // When
+      eventHandler.handle(event)
+
+      // Then
+      assertNothingSavedAndNoEventPublished()
+    }
+
+    private fun assertNothingSavedAndNoEventPublished() {
+      assertThat(offenderImprisonmentStatusRepository.count()).isZero()
+      messagingHelper.assertNoOutboundEventsPublished()
+    }
+  }
+
+  @Nested
   inner class ConcurrentThreadTests {
     @Test
     fun `only 1 thread should calculate Imprisonment Status and create new ImprisonmentStatusCalculatedAtEntity given no ImprisonmentStatusCalculatedAtEntity exists`() {
@@ -244,6 +332,7 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
           .hasSource(SourceSystem.DPS)
           .hasImprisonmentStatus("ADIMP_ORA20")
       }
+      assertOneImprisonmentStatusCreatedEventPublished()
     }
 
     @Test
@@ -294,6 +383,7 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
           .hasSource(SourceSystem.DPS)
           .hasImprisonmentStatus("ADIMP_ORA20")
       }
+      assertOneImprisonmentStatusCreatedEventPublished()
     }
 
     @Test
@@ -365,6 +455,7 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
       assertThat(firstAttempt).isInstanceOf(DataIntegrityViolationException::class.java)
       assertThat(imprisonmentStatusCalculatedAtRepository.count()).isEqualTo(0)
       assertThat(offenderImprisonmentStatusRepository.count()).isEqualTo(0)
+      messagingHelper.assertNoOutboundEventsPublished()
 
       // When the message is retried immediately and the save works
       stubGetPrisonerFromPrisonerSearchApi(aValidPrisoner(prisonNumber = prisonNumber, prisonId = prisonId))
@@ -375,6 +466,7 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
         .hasPrisonId(prisonId)
         .hasSource(SourceSystem.DPS)
         .hasImprisonmentStatus("ADIMP_ORA20")
+      assertOneImprisonmentStatusCreatedEventPublished()
     }
 
     @Test
@@ -399,5 +491,21 @@ class RemandAndSentencingEventHandlerTest : IntegrationTestBase() {
           .wasCalculatedAt(originalCalculatedAt)
       }
     }
+  }
+
+  /**
+   * Asserts that exactly one `imprisonment-status.created` event was published, and that it is for the latest saved
+   * Imprisonment Status of the prisoner.
+   */
+  private fun assertOneImprisonmentStatusCreatedEventPublished() {
+    val savedId = offenderImprisonmentStatusRepository.findLatestByPrisonNumber(prisonNumber)!!.id!!
+    await untilCallTo { messagingHelper.messagesOnOutboundEventsQueue() } matches { it == 1 }
+    assertThatEvent(messagingHelper.receiveOutboundEvents().single().event)
+      .hasEventType(IMPRISONMENT_STATUS_CREATED)
+      .isForPrisonNumber(prisonNumber)
+      .hasDetailUrl("http://localhost:8081/imprisonment-status/$savedId")
+      .hasAdditionalInformation(
+        aValidImprisonmentStatusCreatedAdditionalInformation(imprisonmentStatusId = savedId, source = MessageSource.DPS),
+      )
   }
 }
