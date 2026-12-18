@@ -214,7 +214,7 @@ class RasEventTest : IntegrationTestBase() {
   }
 
   @Test
-  fun `should record Imprisonment Status as not calculated and release the lock given current period of custody is concluded`() {
+  fun `should record Imprisonment Status as not calculated and not release the lock given current period of custody is concluded`() {
     // Given
     stubGetLatestPeriodOfCustodyFromPersonLocationApi(
       prisonNumber,
@@ -242,8 +242,8 @@ class RasEventTest : IntegrationTestBase() {
         assertThat(dpsImprisonmentStatus).isNull()
         assertThat(dpsCalculatedFrom).isNull()
       }
-      // The lock record was created and then released, so the next event is not skipped
-      assertThat(imprisonmentStatusCalculatedAtRepository.count()).isZero()
+      // The lock record still exists
+      assertThat(imprisonmentStatusCalculatedAtRepository.count()).isOne
     }
   }
 }
