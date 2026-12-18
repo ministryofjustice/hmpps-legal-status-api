@@ -530,7 +530,7 @@ class LegacyDataServiceTest {
     }
 
     @Test
-    fun `should release the lock record given the prisoner has not had an imprisonment status calculated before and the prisoners current period of custody is concluded`() {
+    fun `should not release the lock record given the prisoner has not had an imprisonment status calculated before and the prisoners current period of custody is concluded`() {
       // Given
       val prisonNumber = randomValidPrisonNumber()
       given(prisonerSearchApiClient.getPrisoner(any())).willReturn(aValidPrisoner(prisonNumber = prisonNumber))
@@ -543,15 +543,17 @@ class LegacyDataServiceTest {
       legacyDataService.calculate(prisonNumber)
 
       // Then
+      // assert that the lock was created
       val saveArgumentCaptor = ArgumentCaptor.forClass(ImprisonmentStatusCalculatedAtEntity::class.java)
       verify(imprisonmentStatusCalculatedAtRepository).save(saveArgumentCaptor.capture())
       assertThat(saveArgumentCaptor.value.prisonNumber).isEqualTo(prisonNumber)
       assertThat(saveArgumentCaptor.value.calculatedAt).isEqualTo(LocalDateTime.now(clock))
-      verify(imprisonmentStatusCalculatedAtRepository).deleteById(prisonNumber)
+      // assert that it was not subsequently deleted
+      verify(imprisonmentStatusCalculatedAtRepository, never()).deleteById(prisonNumber)
     }
 
     @Test
-    fun `should release the lock record given the prisoner has had an imprisonment status calculated before and the prisoners current period of custody is concluded`() {
+    fun `should update the lock record with a new timestamp given the prisoner has had an imprisonment status calculated before and the prisoners current period of custody is now concluded`() {
       // Given
       val prisonNumber = randomValidPrisonNumber()
       val now = LocalDateTime.now(clock)
@@ -570,11 +572,11 @@ class LegacyDataServiceTest {
       legacyDataService.calculate(prisonNumber)
 
       // Then
+      // assert that the lock was updated
       val saveArgumentCaptor = ArgumentCaptor.forClass(ImprisonmentStatusCalculatedAtEntity::class.java)
-      verify(imprisonmentStatusCalculatedAtRepository, times(2)).save(saveArgumentCaptor.capture())
-      // The first save takes the lock, the second save sets calculatedAt back to the previous value
-      assertThat(saveArgumentCaptor.firstValue.calculatedAt).isEqualTo(now)
-      assertThat(saveArgumentCaptor.secondValue.calculatedAt).isEqualTo(previousCalculatedAt)
+      verify(imprisonmentStatusCalculatedAtRepository).save(saveArgumentCaptor.capture())
+      assertThat(saveArgumentCaptor.value.calculatedAt).isEqualTo(now)
+      // assert that it was not subsequently deleted
       verify(imprisonmentStatusCalculatedAtRepository, never()).deleteById(prisonNumber)
     }
   }

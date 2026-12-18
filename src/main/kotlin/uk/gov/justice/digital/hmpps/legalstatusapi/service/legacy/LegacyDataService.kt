@@ -152,7 +152,7 @@ class LegacyDataService(
       throw e // rethrow the exception
     }
 
-    if (result.calculation == null) {
+    if (result.calculation == null && result.notCalculatedReason != CURRENT_PERIOD_OF_CUSTODY_CONCLUDED) {
       // Step 3.1 - the status was not calculated, so release the lock record. The RaS data may be complete for the next
       // event, which must not be skipped as a recent calculation.
       // This is done outside the try, so that the catch cannot release the lock record a second time.
