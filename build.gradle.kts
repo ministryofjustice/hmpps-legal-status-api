@@ -18,12 +18,12 @@ val buildDirectory: Directory = layout.buildDirectory.get()
 val postgresqlVersion = "42.7.15"
 val kotlinLoggingVersion = "3.0.5"
 val testContainersVersion = "2.0.5"
-val springdocOpenapiVersion = "3.2.0"
+val springdocOpenapiVersion = "3.3.0"
 val hmppsKotlinSpringBootStarterVersion = "3.1.0"
-val awaitilityVersion = "4.4.0"
+val awaitilityVersion = "4.4.1"
 val swaggerParserVersion = "2.1.49"
 val wiremockVersion = "3.13.3"
-val hmppsSqsStarterVersion = "7.6.0"
+val hmppsSqsStarterVersion = "7.7.0"
 val sentryVersion = "8.69.0"
 
 dependencies {
